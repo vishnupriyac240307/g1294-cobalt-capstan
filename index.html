@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1294 – Cobalt Capstan</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Atmospheric Frame -->
+    <main id="viewport-container">
+      <canvas id="game-canvas" width="1280" height="720" aria-label="G1294 Cobalt Capstan Game Canvas"></canvas>
+
+      <!-- Live Gameplay HUD -->
+      <div id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-cluster hud-level-card">
+            <div class="hud-badge">SECTOR <span id="hud-level-num">01</span></div>
+            <div class="hud-title-block">
+              <div id="hud-level-name" class="hud-level-name">THE FIRST CAPSTAN</div>
+              <div class="hud-progress-row">
+                <span>CARGO</span>
+                <div class="progress-track">
+                  <div id="hud-cargo-progress" class="progress-fill"></div>
+                </div>
+                <span id="hud-cargo-count">0/1</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-cluster hud-telemetry">
+            <div class="telemetry-item">
+              <span class="telemetry-label">ACTIVE NODE</span>
+              <span id="hud-active-node" class="telemetry-value cyan">NONE</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">CHAIN TENSION</span>
+              <div class="tension-meter">
+                <div id="hud-tension-bar" class="tension-fill"></div>
+              </div>
+              <span id="hud-tension-val" class="telemetry-value">0%</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">RATCHET</span>
+              <span id="hud-ratchet-val" class="telemetry-value amber">0 / 8</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">MOMENTUM</span>
+              <span id="hud-momentum-val" class="telemetry-value">0 kN·s</span>
+            </div>
+          </div>
+
+          <div class="hud-cluster hud-env-score">
+            <div class="env-indicators">
+              <div id="hud-current-chip" class="env-chip">
+                <span class="chip-dot"></span>
+                <span id="hud-current-dir">CURRENT: CALM</span>
+              </div>
+              <div id="hud-tremor-chip" class="env-chip">
+                <span class="chip-dot"></span>
+                <span id="hud-tremor-status">MAG: STABLE</span>
+              </div>
+            </div>
+            <div class="score-block">
+              <span class="telemetry-label">SCORE</span>
+              <span id="hud-score" class="score-val">00000</span>
+            </div>
+            <div class="hud-actions">
+              <button id="btn-hud-reset-barge" class="icon-btn" title="Recall Barge (B)" aria-label="Recall Barge">↺</button>
+              <button id="btn-hud-mute" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Mute">🔊</button>
+              <button id="btn-hud-pause" class="icon-btn" title="Pause (Esc)" aria-label="Pause Game">⏸</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Strip -->
+        <div class="hud-bottom">
+          <div class="control-pills">
+            <span class="pill"><kbd>A</kbd><kbd>D</kbd> Move</span>
+            <span class="pill"><kbd>Space</kbd> Jump</span>
+            <span class="pill"><kbd>E</kbd> Capstan</span>
+            <span class="pill"><kbd>Q</kbd><kbd>R</kbd> Ratchet -/+</span>
+            <span class="pill"><kbd>F</kbd> Unlatch</span>
+            <span class="pill"><kbd>Click/Drag</kbd> Chains &amp; Bumpers</span>
+          </div>
+          <div id="hud-action-buttons" class="quick-controls">
+            <button id="btn-ratchet-down" class="mini-btn" title="Release Ratchet Step (Q)">Q −</button>
+            <button id="btn-ratchet-up" class="mini-btn primary" title="Wind Ratchet Step (R)">R +</button>
+            <button id="btn-unlatch" class="mini-btn danger" title="Unlatch Active Chain (F)">UNLATCH [F]</button>
+          </div>
+        </div>
+
+        <!-- Contextual Tutorial / Alert Banner -->
+        <div id="hud-tutorial-banner" class="tutorial-banner hidden">
+          <span class="tutorial-icon">◈</span>
+          <span id="hud-tutorial-text"></span>
+        </div>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <section id="screen-menu" class="overlay-screen">
+        <div class="menu-panel">
+          <div class="logo-header">
+            <div class="project-code">PROJECT // G1294</div>
+            <h1 class="game-title">COBALT CAPSTAN</h1>
+            <p class="game-subtitle">DEEP-CRUST CHAIN MECHANICS &amp; MOMENTUM RECOVERY</p>
+          </div>
+
+          <div class="menu-grid">
+            <div class="menu-actions">
+              <button id="btn-play" class="btn-industrial primary-cta">
+                <span class="btn-lead">▶</span> DEPLOY ENGINEER
+              </button>
+              <button id="btn-level-select" class="btn-industrial">
+                <span class="btn-lead">◈</span> SECTOR SELECT (4 LEVELS)
+              </button>
+              <button id="btn-how-to-play" class="btn-industrial">
+                <span class="btn-lead">⚙</span> OPERATIONS MANUAL
+              </button>
+              <button id="btn-settings" class="btn-industrial">
+                <span class="btn-lead">♫</span> AUDIO &amp; SYSTEMS
+              </button>
+            </div>
+
+            <div class="menu-briefing">
+              <div class="briefing-card">
+                <h3>NETWORK STATUS: CRITICAL</h3>
+                <p>
+                  Deep beneath the crust, the G1294 cobalt haulage network has failed.
+                  Heavy ore barges lie stranded across four fractured mining sectors.
+                </p>
+                <p>
+                  Direct pushing is impossible. Rig <strong>cobalt-alloy capstans</strong>,
+                  crank <strong>ratchet tension</strong>, and bank barges off
+                  <strong>angled bumper walls</strong> through shifting currents and
+                  magnetic tremors.
+                </p>
+                <div class="stat-strip">
+                  <div><span>SECTORS</span><strong>4</strong></div>
+                  <div><span>BEST SCORE</span><strong id="menu-best-score">0</strong></div>
+                  <div><span>CLEARED</span><strong id="menu-cleared-count">0 / 4</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Select Overlay -->
+      <section id="screen-levels" class="overlay-screen hidden">
+        <div class="modal-card wide">
+          <div class="modal-header">
+            <div>
+              <div class="modal-kicker">UNDERGROUND NETWORK</div>
+              <h2>SELECT MINING SECTOR</h2>
+            </div>
+            <button class="btn-close" data-nav="menu">✕</button>
+          </div>
+          <div id="level-cards-grid" class="level-cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- How To Play Overlay -->
+      <section id="screen-howto" class="overlay-screen hidden">
+        <div class="modal-card wide">
+          <div class="modal-header">
+            <div>
+              <div class="modal-kicker">ENGINEERING BRIEFING</div>
+              <h2>HOW TO OPERATE THE CAPSTAN NETWORK</h2>
+            </div>
+            <button class="btn-close" data-nav="menu">✕</button>
+          </div>
+          <div class="manual-grid">
+            <div class="manual-block">
+              <h4>1. ENGINEER MOVEMENT</h4>
+              <ul>
+                <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> — Walk &amp; run on catwalks</li>
+                <li><kbd>Space</kbd> — Jump across shaft platforms</li>
+                <li><kbd>E</kbd> — Connect / select nearby Capstan drum</li>
+              </ul>
+            </div>
+            <div class="manual-block">
+              <h4>2. CHAINS &amp; RATCHET TENSION</h4>
+              <ul>
+                <li><strong>Click / Drag</strong> from any Capstan or Anchor to a Cargo Barge to rig a chain</li>
+                <li><kbd>R</kbd> — Wind ratchet (+1 tension notch, pulls barge)</li>
+                <li><kbd>Q</kbd> — Slacken ratchet (-1 notch)</li>
+                <li><kbd>F</kbd> or <strong>UNLATCH</strong> — Snap-release pawl for momentum launch!</li>
+              </ul>
+            </div>
+            <div class="manual-block">
+              <h4>3. ANGLED BUMPER REBOUNDS</h4>
+              <ul>
+                <li><strong>Click</strong> or <strong>Drag</strong> adjustable orange bumper walls to change rebound angle</li>
+                <li>Preview arc shows bounce direction before launch</li>
+                <li>Barges <strong>must</strong> enter docks cleanly below safe docking speed</li>
+              </ul>
+            </div>
+            <div class="manual-block">
+              <h4>4. ENVIRONMENTAL HAZARDS</h4>
+              <ul>
+                <li><strong>Shifting Currents:</strong> Watch directional arrows &amp; cycle countdowns</li>
+                <li><strong>Magnetic Tremors:</strong> Cobalt veins flash amber before pulling heavy hulls</li>
+                <li><kbd>B</kbd> — Emergency recall stuck barge (forfeits no-recall bonus)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-industrial primary-cta" data-nav="menu">RETURN TO DECK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Overlay -->
+      <section id="screen-settings" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <div>
+              <div class="modal-kicker">SYSTEM PREFERENCES</div>
+              <h2>AUDIO &amp; DISPLAY SETTINGS</h2>
+            </div>
+            <button class="btn-close" data-nav="menu">✕</button>
+          </div>
+          <div class="settings-body">
+            <label class="setting-row">
+              <span>Master Sound</span>
+              <input id="setting-mute" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Master Volume</span>
+              <input id="setting-master-vol" type="range" min="0" max="100" value="75" />
+            </label>
+            <label class="setting-row">
+              <span>SFX Volume</span>
+              <input id="setting-sfx-vol" type="range" min="0" max="100" value="85" />
+            </label>
+            <label class="setting-row">
+              <span>Mine Ambience</span>
+              <input id="setting-amb-vol" type="range" min="0" max="100" value="50" />
+            </label>
+            <label class="setting-row">
+              <span>Show Rebound Aim Guides</span>
+              <input id="setting-guides" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Screen Shake Effects</span>
+              <input id="setting-shake" type="checkbox" checked />
+            </label>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-reset-progress" class="btn-industrial danger-outline">CLEAR SAVED SCORES</button>
+            <button class="btn-industrial primary-cta" data-nav="menu">SAVE &amp; CLOSE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Intro / Interactive Briefing Overlay -->
+      <section id="screen-intro" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="modal-kicker" id="intro-kicker">SECTOR 01 // MEDIUM</div>
+          <h2 id="intro-title">THE FIRST CAPSTAN</h2>
+          <p id="intro-desc" class="intro-desc"></p>
+          <div id="intro-objectives" class="intro-objectives"></div>
+          <div class="modal-footer">
+            <button id="btn-intro-back" class="btn-industrial">BACK</button>
+            <button id="btn-intro-start" class="btn-industrial primary-cta">BEGIN OPERATION</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="screen-pause" class="overlay-screen hidden">
+        <div class="modal-card compact">
+          <div class="modal-kicker">SIMULATION SUSPENDED</div>
+          <h2>OPERATIONS PAUSED</h2>
+          <div class="stack-buttons">
+            <button id="btn-resume" class="btn-industrial primary-cta">RESUME [ESC]</button>
+            <button id="btn-pause-restart" class="btn-industrial">RESTART SECTOR</button>
+            <button id="btn-pause-settings" class="btn-industrial">AUDIO &amp; SETTINGS</button>
+            <button id="btn-pause-menu" class="btn-industrial danger-outline">ABORT TO MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="screen-complete" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="modal-kicker cyan">CARGO TRANSIT RESTORED</div>
+          <h2 id="complete-title">SECTOR CLEARED</h2>
+          <div id="complete-breakdown" class="score-breakdown"></div>
+          <div class="modal-footer">
+            <button id="btn-complete-replay" class="btn-industrial">REPLAY SECTOR</button>
+            <button id="btn-complete-next" class="btn-industrial primary-cta">NEXT SECTOR ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="screen-gameover" class="overlay-screen hidden">
+        <div class="modal-card compact">
+          <div class="modal-kicker danger">CARGO INTEGRITY LOST</div>
+          <h2>OPERATION FAILED</h2>
+          <p id="gameover-reason" class="intro-desc">The heavy cargo barge plunged into the deep fissure.</p>
+          <div class="stack-buttons">
+            <button id="btn-gameover-retry" class="btn-industrial primary-cta">RETRY SECTOR [SPACE]</button>
+            <button id="btn-gameover-menu" class="btn-industrial">RETURN TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Victory Overlay (After Level 4 Cinematic) -->
+      <section id="screen-victory" class="overlay-screen hidden">
+        <div class="modal-card wide victory-card">
+          <div class="modal-kicker cyan">G1294 CORE REACTIVATED</div>
+          <h2>COBALT NETWORK RESTORED</h2>
+          <p class="intro-desc">
+            Every stranded ore barge across the deep-crust shafts is moving under full capstan synchronization.
+            The central cobalt reactor is back online.
+          </p>
+          <div id="victory-stats" class="score-breakdown"></div>
+          <div class="modal-footer">
+            <button id="btn-victory-replay" class="btn-industrial">REPLAY SECTOR 04</button>
+            <button id="btn-victory-menu" class="btn-industrial primary-cta">MAIN TERMINAL</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

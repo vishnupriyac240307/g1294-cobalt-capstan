@@ -1,0 +1,22 @@
+# Operating System / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Node / Build / Logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Environment / Secrets
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
