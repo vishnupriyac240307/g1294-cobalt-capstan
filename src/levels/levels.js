@@ -30,6 +30,11 @@ export const LEVEL_CONFIGS = [
       'Step 2: Press R 4–6 times to wind ratchet tension, then press F to Unlatch and sling the barge under the bulkhead!',
       'Step 3: Click orange Deflector-A on the right to aim its bounce (-32°) straight into Bay 01 Dock!',
     ],
+    hints: [
+      'CLUE 1 — RIGGING: Rig NODE-B (lower-right platform) to BARGE-01 so the pull vector sends the barge horizontally beneath the central bulkhead.',
+      'CLUE 2 — DEFLECTOR ANGLE: Click orange Deflector-A until it shows -32°; its dashed amber aim line will point straight up-right toward Bay 01 Dock.',
+      'CLUE 3 — TIMING: Wind 6 ratchet notches [R], let the barge surge rightward for ~0.7s, then press [F] to Unlatch before it swings back.',
+    ],
     engineerSpawn: { x: 210, y: 144 },
     platforms: [
       { x: 90, y: 168, w: 280, h: 14 },
@@ -163,6 +168,11 @@ export const LEVEL_CONFIGS = [
     tutorialSteps: [
       'Use NODE-A to pull BARGE-02 right off the upper-left shelf, then unlatch [F] so it drops beneath Bulkhead 1.',
       'Rig NODE-B onto the barge, bank over Bulkhead 2 off the Moving Bumper, and aim Deflector-B (~18°) into Bay 02 Dock!',
+    ],
+    hints: [
+      'CLUE 1 — RELAY ROUTE: Drag a chain from NODE-B through RELAY-1 to BARGE-02. This pulls the barge off the shelf cleanly underneath Bulkhead 1.',
+      'CLUE 2 — DOUBLE BANK: Let BARGE-02 bounce off the oscillating Rail-Bumper over Bulkhead 2, and click Deflector-B to 8° so it drops into Bay 02 Dock.',
+      'CLUE 3 — TIMING: Wind 5 ratchet notches [R] on NODE-B, wait ~0.8s while NE LIFT is active and the magnetic ore is idle, then press [F] to Unlatch.',
     ],
     engineerSpawn: { x: 190, y: 116 },
     platforms: [
@@ -349,6 +359,11 @@ export const LEVEL_CONFIGS = [
     tutorialSteps: [
       'Unstable orange bridges shudder and drop briefly after stepping on them — keep moving!',
       'Engage NODE-B (via Relay R1) to unlock NODE-C, then bank both barges off Deflector-C over Bulkhead 2!',
+    ],
+    hints: [
+      'CLUE 1 — INTERLOCK & RELAY: Connect NODE-B via RELAY-1 to ALPHA first; engaging NODE-B also unlocks NODE-C for BETA.',
+      'CLUE 2 — AIMING BOTH DOCKS: Set Deflector-C to -34° to vault Bulkhead 2. Set Deflector-D to 12° to redirect high shots into Dock Alpha, or lower trajectories into Dock Beta.',
+      'CLUE 3 — TIMING: Wind 4 ratchet notches [R], unlatch [F] after ~0.6s during EAST SURGE when the falling rock chute is clear.',
     ],
     engineerSpawn: { x: 155, y: 124 },
     platforms: [
@@ -601,6 +616,11 @@ export const LEVEL_CONFIGS = [
     tutorialSteps: [
       'Upper & Lower East Baffles block straight shots — bank off Bumpers 1→2 (North) and 3→4 (South)!',
       'Engage CORE-MID to unlock CORE-N, time the Hydraulic Gates, and restore both Core Docks!',
+    ],
+    hints: [
+      'CLUE 1 — RELAY CHANNELS: Drag CORE-MID → RELAY-N → CELL-01 for the upper lane, and CORE-SW → RELAY-S → BALLAST-02 for the lower lane.',
+      'CLUE 2 — CORE DEFLECTORS: Aim CORE-DEF-N1 to 15° and CORE-DEF-N2 to -4° for the NE Dock. Aim CORE-DEF-S1 to -32° to clear the SE baffle via CORE-DEF-S2.',
+      'CLUE 3 — GATE WINDOW: Wait until the red Hydraulic Gates retract open, wind 5 ratchet notches [R], and press [F] after ~0.6s to shoot cleanly through!',
     ],
     engineerSpawn: { x: 145, y: 114 },
     platforms: [

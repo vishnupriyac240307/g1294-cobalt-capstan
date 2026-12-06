@@ -178,6 +178,10 @@ class CobaltCapstanApp {
     });
 
     // HUD buttons
+    byId('btn-hud-hint').addEventListener('click', () => this.toggleHintPanel());
+    byId('btn-hint').addEventListener('click', () => this.toggleHintPanel());
+    byId('btn-hint-next').addEventListener('click', () => this.nextHint());
+    byId('btn-hint-close').addEventListener('click', () => this.closeHintPanel());
     byId('btn-hud-pause').addEventListener('click', () => this.togglePause());
     byId('btn-hud-mute').addEventListener('click', () => {
       this.settings.soundEnabled = !this.settings.soundEnabled;
@@ -278,6 +282,10 @@ class CobaltCapstanApp {
         case 'KeyB':
           e.preventDefault();
           this.recallBarge();
+          break;
+        case 'KeyH':
+          e.preventDefault();
+          this.toggleHintPanel();
           break;
         case 'KeyM':
           this.settings.soundEnabled = !this.settings.soundEnabled;
@@ -585,6 +593,8 @@ class CobaltCapstanApp {
       dragPreview: null,
       tutorialIdx: 0,
       tutorialTimer: 8.5,
+      hintIdx: 0,
+      hintOpen: false,
       victoryCinematic: false,
       victoryTimer: 0,
       stats: {
@@ -592,12 +602,54 @@ class CobaltCapstanApp {
         ratchetClicks: 0,
         rebounds: 0,
         recalls: 0,
+        hintsUsed: 0,
       },
     };
 
+    this.closeHintPanel();
     this._updateHUD();
     this._showTutorialBanner(cfg.tutorialSteps[0]);
     this._showScreen('playing');
+  }
+
+  toggleHintPanel() {
+    if (!this.state || this.screenMode !== 'playing') return;
+    if (this.state.hintOpen) {
+      this.closeHintPanel();
+    } else {
+      this.state.hintOpen = true;
+      this.state.stats.hintsUsed = Math.max(this.state.stats.hintsUsed, this.state.hintIdx + 1);
+      this._renderHintPanel();
+      this.sound.playCapstanActivate();
+    }
+  }
+
+  nextHint() {
+    if (!this.state || this.screenMode !== 'playing') return;
+    const hints = this.state.level.hints || [];
+    if (hints.length === 0) return;
+    this.state.hintIdx = (this.state.hintIdx + 1) % hints.length;
+    this.state.hintOpen = true;
+    this.state.stats.hintsUsed = Math.max(this.state.stats.hintsUsed, this.state.hintIdx + 1);
+    this._renderHintPanel();
+    this.sound.playRatchetClick(this.state.hintIdx + 1, true);
+  }
+
+  closeHintPanel() {
+    if (this.state) this.state.hintOpen = false;
+    const panel = document.getElementById('hud-hint-panel');
+    if (panel) panel.classList.add('hidden');
+  }
+
+  _renderHintPanel() {
+    const panel = document.getElementById('hud-hint-panel');
+    const hints = this.state?.level?.hints || [];
+    if (!panel || !this.state || hints.length === 0) return;
+    const banner = document.getElementById('hud-tutorial-banner');
+    if (banner) banner.classList.add('hidden');
+    document.getElementById('hud-hint-step').textContent = `${this.state.hintIdx + 1} / ${hints.length}`;
+    document.getElementById('hud-hint-text').textContent = hints[this.state.hintIdx];
+    panel.classList.remove('hidden');
   }
 
   togglePause() {

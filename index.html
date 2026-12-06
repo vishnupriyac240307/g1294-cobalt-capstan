@@ -67,6 +67,7 @@
               <span id="hud-score" class="score-val">00000</span>
             </div>
             <div class="hud-actions">
+              <button id="btn-hud-hint" class="icon-btn hint-btn" title="Stage Clue (H)" aria-label="Show Stage Hint">💡</button>
               <button id="btn-hud-reset-barge" class="icon-btn" title="Recall Barge (B)" aria-label="Recall Barge">↺</button>
               <button id="btn-hud-mute" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Mute">🔊</button>
               <button id="btn-hud-pause" class="icon-btn" title="Pause (Esc)" aria-label="Pause Game">⏸</button>
@@ -82,9 +83,11 @@
             <span class="pill"><kbd>E</kbd> Capstan</span>
             <span class="pill"><kbd>Q</kbd><kbd>R</kbd> Ratchet -/+</span>
             <span class="pill"><kbd>F</kbd> Unlatch</span>
+            <span class="pill"><kbd>H</kbd> Hint</span>
             <span class="pill"><kbd>Click/Drag</kbd> Chains &amp; Bumpers</span>
           </div>
           <div id="hud-action-buttons" class="quick-controls">
+            <button id="btn-hint" class="mini-btn hint" title="Toggle Stage Hint (H)">HINT [H]</button>
             <button id="btn-ratchet-down" class="mini-btn" title="Release Ratchet Step (Q)">Q −</button>
             <button id="btn-ratchet-up" class="mini-btn primary" title="Wind Ratchet Step (R)">R +</button>
             <button id="btn-unlatch" class="mini-btn danger" title="Unlatch Active Chain (F)">UNLATCH [F]</button>
@@ -95,6 +98,18 @@
         <div id="hud-tutorial-banner" class="tutorial-banner hidden">
           <span class="tutorial-icon">◈</span>
           <span id="hud-tutorial-text"></span>
+        </div>
+
+        <!-- Stage Clue / Hint Panel -->
+        <div id="hud-hint-panel" class="hint-panel hidden" role="region" aria-label="Stage Hint">
+          <div class="hint-header">
+            <span class="hint-kicker">◈ TACTICAL CLUE <span id="hud-hint-step">1 / 3</span></span>
+            <div class="hint-controls">
+              <button id="btn-hint-next" class="mini-btn hint">NEXT CLUE ▶</button>
+              <button id="btn-hint-close" class="icon-btn hint-close" aria-label="Close Hint">✕</button>
+            </div>
+          </div>
+          <p id="hud-hint-text" class="hint-text"></p>
         </div>
       </div>
 
@@ -203,6 +218,7 @@
                 <li><strong>Shifting Currents:</strong> Watch directional arrows &amp; cycle countdowns</li>
                 <li><strong>Magnetic Tremors:</strong> Cobalt veins flash amber before pulling heavy hulls</li>
                 <li><kbd>B</kbd> — Emergency recall stuck barge (forfeits no-recall bonus)</li>
+                <li><kbd>H</kbd> — Reveal progressive tactical clues for the current sector</li>
               </ul>
             </div>
           </div>

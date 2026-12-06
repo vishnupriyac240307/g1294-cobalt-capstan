@@ -29,6 +29,7 @@ Deep beneath the Earth's crust, the G1294 cobalt haulage network has collapsed. 
 | `Click & Drag` | Connect chains from capstan (through optional relay) to barge, or aim adjustable bumpers |
 | `R` / `Q` | Wind ratchet (+1 tension) / Slacken ratchet (-1 tension) |
 | `F` | Unlatch active chain pawl for momentum launch |
+| `H` | Show / hide progressive tactical clue for the current stage |
 | `B` | Emergency barge recall |
 | `M` | Toggle mute |
 | `Esc` | Pause / resume |
