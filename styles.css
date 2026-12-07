@@ -980,6 +980,18 @@ kbd {
   accent-color: var(--cyan);
 }
 
+.theme-select {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(143, 163, 188, 0.35);
+  background: var(--charcoal-900);
+  color: var(--cyan);
+  cursor: pointer;
+}
+
 .intro-desc {
   font-size: 13.5px;
   line-height: 1.55;
