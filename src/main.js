@@ -507,6 +507,28 @@ class CobaltCapstanApp {
 
     window.addEventListener('pointerup', handlePointerEnd);
     window.addEventListener('pointercancel', handlePointerEnd);
+
+    let lastWheelAt = 0;
+    this.canvas.addEventListener(
+      'wheel',
+      (ev) => {
+        if (this.screenMode !== 'playing' || !this.state || this.state.victoryCinematic) return;
+        if (Math.abs(ev.deltaY) < 4) return;
+        ev.preventDefault();
+        const now = performance.now();
+        if (now - lastWheelAt < 75) return;
+        lastWheelAt = now;
+
+        this.sound.init();
+        const pt = toWorld(ev);
+        const hoveredNode = this.capstans.findNodeAt(this.state.nodes, pt.x, pt.y, 34);
+        if (hoveredNode && hoveredNode.type !== 'relay') {
+          this.state.selectedNodeId = hoveredNode.id;
+        }
+        this._ratchetSelected(ev.deltaY < 0 ? 1 : -1);
+      },
+      { passive: false }
+    );
   }
 
   _findAdjustableBumperAt(x, y) {
