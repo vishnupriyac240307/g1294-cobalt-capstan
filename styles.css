@@ -607,6 +607,17 @@ kbd {
 }
 
 /* ================= OVERLAYS ================= */
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .overlay-screen {
   position: absolute;
   inset: 0;
@@ -617,6 +628,18 @@ kbd {
   justify-content: center;
   padding: 24px;
   z-index: 20;
+}
+
+.overlay-screen:not(.hidden) .menu-panel,
+.overlay-screen:not(.hidden) .modal-card,
+.hint-panel:not(.hidden) {
+  animation: modalEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn-industrial:active,
+.mini-btn:active,
+.icon-btn:active {
+  transform: translateY(1px) scale(0.97);
 }
 
 .menu-panel {
