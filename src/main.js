@@ -881,7 +881,7 @@ class CobaltCapstanApp {
       this.state.hintOpen = true;
       this.state.stats.hintsUsed = Math.max(this.state.stats.hintsUsed, this.state.hintIdx + 1);
       this._renderHintPanel();
-      this.sound.playCapstanActivate();
+      this.sound.playClueChime(this.state.hintIdx + 1);
     }
   }
 
@@ -907,7 +907,7 @@ class CobaltCapstanApp {
     this.state.hintOpen = true;
     this.state.stats.hintsUsed = Math.max(this.state.stats.hintsUsed, this.state.hintIdx + 1);
     this._renderHintPanel();
-    this.sound.playRatchetClick(this.state.hintIdx + 1, true);
+    this.sound.playClueChime(this.state.hintIdx + 1);
   }
 
   closeHintPanel() {

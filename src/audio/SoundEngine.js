@@ -189,6 +189,12 @@ export class SoundEngine {
     this._tone({ freq: 210, endFreq: 330, type: 'sine', dur: 0.26, vol: 0.13 });
   }
 
+  playClueChime(step = 1) {
+    const f = 480 + step * 75;
+    this._tone({ freq: f, type: 'sine', dur: 0.14, vol: 0.14 });
+    this._tone({ freq: f * 1.25, type: 'triangle', dur: 0.18, vol: 0.11, delay: 0.05 });
+  }
+
   playDelivery() {
     [440, 554.37, 659.25, 880].forEach((f, idx) => {
       this._tone({ freq: f, type: 'triangle', dur: 0.24, vol: 0.2, delay: idx * 0.065 });
