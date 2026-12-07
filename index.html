@@ -124,9 +124,17 @@
         <!-- Stage Clue / Hint Panel -->
         <div id="hud-hint-panel" class="hint-panel hidden" role="region" aria-label="Stage Hint">
           <div class="hint-header">
-            <span class="hint-kicker">◈ TACTICAL CLUE <span id="hud-hint-step">1 / 3</span></span>
+            <div class="hint-title-group">
+              <span class="hint-kicker">◈ TACTICAL CLUE <span id="hud-hint-step">1 / 3</span></span>
+              <div id="hud-hint-dots" class="hint-dots" aria-label="Clue Steps">
+                <button class="hint-dot active" data-clue="0" type="button" aria-label="Clue 1"></button>
+                <button class="hint-dot" data-clue="1" type="button" aria-label="Clue 2"></button>
+                <button class="hint-dot" data-clue="2" type="button" aria-label="Clue 3"></button>
+              </div>
+            </div>
             <div class="hint-controls">
-              <button id="btn-hint-next" class="mini-btn hint">NEXT CLUE ▶</button>
+              <button id="btn-hint-prev" class="mini-btn" title="Previous Clue">◀</button>
+              <button id="btn-hint-next" class="mini-btn hint">NEXT ▶</button>
               <button id="btn-hint-close" class="icon-btn hint-close" aria-label="Close Hint">✕</button>
             </div>
           </div>

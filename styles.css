@@ -483,6 +483,35 @@ kbd {
   margin-bottom: 6px;
 }
 
+.hint-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hint-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 176, 32, 0.6);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.hint-dot.active {
+  background: var(--amber);
+  transform: scale(1.25);
+  box-shadow: 0 0 8px rgba(255, 176, 32, 0.7);
+}
+
 .hint-kicker {
   font-family: var(--font-mono);
   font-size: 11px;
