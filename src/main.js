@@ -335,6 +335,19 @@ class CobaltCapstanApp {
           e.preventDefault();
           this.recallBarge();
           break;
+        case 'Tab':
+          e.preventDefault();
+          if (e.shiftKey) this._cycleSelectedBumper(1);
+          else this._cycleSelectedNode(1);
+          break;
+        case 'BracketLeft':
+          e.preventDefault();
+          this._rotateSelectedBumper(-1);
+          break;
+        case 'BracketRight':
+          e.preventDefault();
+          this._rotateSelectedBumper(1);
+          break;
         case 'KeyH':
           e.preventDefault();
           this.toggleHintPanel();
@@ -950,6 +963,48 @@ class CobaltCapstanApp {
         this._unlatchSelected();
       }
     }
+  }
+
+  _cycleSelectedNode(dir = 1) {
+    const s = this.state;
+    if (!s) return;
+    const capNodes = s.nodes.filter((n) => n.type !== 'relay');
+    if (capNodes.length === 0) return;
+    const idx = capNodes.findIndex((n) => n.id === s.selectedNodeId);
+    const next = capNodes[(idx + dir + capNodes.length) % capNodes.length];
+    s.selectedNodeId = next.id;
+    this.sound.playCapstanActivate();
+    s.particles.emitRing(next.x, next.y, 34, '#22e3ff', 0.25);
+    s.particles.emitText(next.x, next.y - 36, `SELECTED ${next.label}`, '#22e3ff');
+  }
+
+  _cycleSelectedBumper(dir = 1) {
+    const s = this.state;
+    if (!s) return;
+    const adj = s.bumpers.filter((b) => b.adjustable);
+    if (adj.length === 0) return;
+    const idx = adj.findIndex((b) => b.id === s.selectedBumperId);
+    const next = adj[(idx + dir + adj.length) % adj.length];
+    s.selectedBumperId = next.id;
+    this.sound.playCapstanActivate();
+    s.particles.emitRing(next.cx, next.cy, 38, '#ffb020', 0.25);
+    s.particles.emitText(next.cx, next.cy - 28, `AIMING ${next.label}`, '#ffb020');
+  }
+
+  _rotateSelectedBumper(dir = 1) {
+    const s = this.state;
+    if (!s) return;
+    const adj = s.bumpers.filter((b) => b.adjustable);
+    if (adj.length === 0) return;
+    let bmp = adj.find((b) => b.id === s.selectedBumperId) || adj[0];
+    s.selectedBumperId = bmp.id;
+    const angles = bmp.angles || [bmp.angleDeg];
+    const idx = angles.findIndex((a) => Math.abs(a - bmp.angleDeg) < 4);
+    const baseIdx = idx === -1 ? 0 : idx;
+    const nextIdx = (baseIdx + dir + angles.length) % angles.length;
+    bmp.angleDeg = angles[nextIdx];
+    this.sound.playRatchetClick(nextIdx + 2, dir > 0);
+    s.particles.emitSparks(bmp.cx, bmp.cy, 7, '#ffb020', 110);
   }
 
   _advanceTutorial(minIndex) {
