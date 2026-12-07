@@ -44,6 +44,7 @@ class CobaltCapstanApp {
       offlineMode: false,
       touchPad: window.matchMedia('(pointer: coarse)').matches,
       theme: 'cobalt',
+      highContrast: false,
     };
 
     this.offlineReady = false;
@@ -171,6 +172,11 @@ class CobaltCapstanApp {
     });
     byId('setting-theme').addEventListener('change', (e) => {
       this.settings.theme = e.target.value;
+      this._applyTheme();
+      this._persistSave();
+    });
+    byId('setting-high-contrast').addEventListener('change', (e) => {
+      this.settings.highContrast = e.target.checked;
       this._applyTheme();
       this._persistSave();
     });
@@ -568,6 +574,7 @@ class CobaltCapstanApp {
     document.getElementById('setting-shake').checked = this.settings.shakeEnabled;
     document.getElementById('setting-touch-pad').checked = Boolean(this.settings.touchPad);
     document.getElementById('setting-theme').value = this.settings.theme || 'cobalt';
+    document.getElementById('setting-high-contrast').checked = Boolean(this.settings.highContrast);
     document.getElementById('setting-offline-mode').checked = this.settings.offlineMode;
     this._updateOfflineUI();
   }
@@ -575,6 +582,7 @@ class CobaltCapstanApp {
   _applyTheme() {
     const theme = getThemeById(this.settings.theme);
     document.documentElement.dataset.theme = theme.id;
+    document.documentElement.dataset.contrast = this.settings.highContrast ? 'high' : 'normal';
     const menuBtn = document.getElementById('btn-menu-theme');
     if (menuBtn) {
       menuBtn.textContent = `🎨 THEME: ${theme.id.toUpperCase()}`;

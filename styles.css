@@ -42,6 +42,21 @@
   --panel-border: rgba(255, 94, 120, 0.38);
 }
 
+:root[data-contrast="high"] {
+  --panel-bg: rgba(4, 6, 10, 0.96);
+  --panel-border: rgba(255, 255, 255, 0.55);
+  --steel: #d5e2f2;
+  --silver: #ffffff;
+}
+
+:root[data-contrast="high"] .hud-cluster,
+:root[data-contrast="high"] .control-pills,
+:root[data-contrast="high"] .hint-panel,
+:root[data-contrast="high"] .tutorial-banner {
+  background: rgba(4, 6, 10, 0.96);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
 *,
 *::before,
 *::after {
