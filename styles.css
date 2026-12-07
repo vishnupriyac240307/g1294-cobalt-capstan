@@ -575,6 +575,31 @@ kbd {
   margin-bottom: 4px;
 }
 
+.logo-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-pill-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(34, 227, 255, 0.45);
+  background: rgba(34, 227, 255, 0.12);
+  color: var(--cyan);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.theme-pill-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+}
+
 .project-code {
   font-family: var(--font-mono);
   font-size: 11px;
