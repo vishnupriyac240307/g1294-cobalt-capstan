@@ -142,6 +142,7 @@ export const LEVEL_CONFIGS = [
     ],
     parTime: 45,
     parOps: 4,
+    rankThresholds: { S: 2950, A: 2450, B: 1850 },
   },
 
   {
@@ -333,6 +334,7 @@ export const LEVEL_CONFIGS = [
     ],
     parTime: 65,
     parOps: 6,
+    rankThresholds: { S: 3300, A: 2700, B: 2050 },
   },
 
   {
@@ -591,6 +593,7 @@ export const LEVEL_CONFIGS = [
     ],
     parTime: 95,
     parOps: 10,
+    rankThresholds: { S: 4400, A: 3600, B: 2800 },
   },
 
   {
@@ -928,5 +931,6 @@ export const LEVEL_CONFIGS = [
     hasCoreReactor: true,
     parTime: 120,
     parOps: 12,
+    rankThresholds: { S: 4800, A: 3900, B: 3000 },
   },
 ];
