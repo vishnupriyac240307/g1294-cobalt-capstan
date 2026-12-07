@@ -220,6 +220,9 @@ class CobaltCapstanApp {
     byId('btn-hint-prev').addEventListener('click', () => this.prevHint());
     byId('btn-hint-next').addEventListener('click', () => this.nextHint());
     byId('btn-hint-close').addEventListener('click', () => this.closeHintPanel());
+    byId('chk-hint-visuals').addEventListener('change', (e) => {
+      if (this.state) this.state.hintVisuals = e.target.checked;
+    });
     document.querySelectorAll('#hud-hint-dots .hint-dot').forEach((dot) => {
       dot.addEventListener('click', () => this.selectHint(Number(dot.dataset.clue || 0)));
     });
@@ -852,6 +855,7 @@ class CobaltCapstanApp {
       tutorialTimer: 8.5,
       hintIdx: 0,
       hintOpen: false,
+      hintVisuals: document.getElementById('chk-hint-visuals')?.checked ?? true,
       victoryCinematic: false,
       victoryTimer: 0,
       stats: {
