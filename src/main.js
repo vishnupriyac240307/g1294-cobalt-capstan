@@ -68,6 +68,7 @@ class CobaltCapstanApp {
         if (parsed.settings) Object.assign(this.settings, parsed.settings);
         return {
           bestScores: parsed.bestScores || {},
+          bestRanks: parsed.bestRanks || {},
           clearedLevels: parsed.clearedLevels || [],
           totalScore: parsed.totalScore || 0,
         };
@@ -75,7 +76,7 @@ class CobaltCapstanApp {
     } catch {
       // Ignore storage errors
     }
-    return { bestScores: {}, clearedLevels: [], totalScore: 0 };
+    return { bestScores: {}, bestRanks: {}, clearedLevels: [], totalScore: 0 };
   }
 
   _persistSave() {
@@ -184,7 +185,7 @@ class CobaltCapstanApp {
       this._refreshOfflineCache();
     });
     byId('btn-reset-progress').addEventListener('click', () => {
-      this.saveData = { bestScores: {}, clearedLevels: [], totalScore: 0 };
+      this.saveData = { bestScores: {}, bestRanks: {}, clearedLevels: [], totalScore: 0 };
       this._persistSave();
       this._refreshMenuStats();
       this._renderLevelCards();
@@ -668,18 +669,33 @@ class CobaltCapstanApp {
     document.getElementById('menu-cleared-count').textContent = `${this.saveData.clearedLevels.length} / ${LEVEL_CONFIGS.length}`;
   }
 
+  _computeRank(lvl, score) {
+    const t = lvl.rankThresholds || { S: 3500, A: 2700, B: 1900 };
+    if (score >= t.S) return 'S';
+    if (score >= t.A) return 'A';
+    if (score >= t.B) return 'B';
+    return 'C';
+  }
+
   _renderLevelCards() {
     const grid = document.getElementById('level-cards-grid');
     grid.innerHTML = '';
     LEVEL_CONFIGS.forEach((lvl, idx) => {
       const cleared = this.saveData.clearedLevels.includes(lvl.id);
       const best = this.saveData.bestScores[lvl.id] || 0;
+      const rank = cleared ? this.saveData.bestRanks?.[lvl.id] || this._computeRank(lvl, best) : null;
+      const rankBadge = rank
+        ? `<span class="rank-badge rank-${rank.toLowerCase()}">RANK ${rank}</span>`
+        : '';
       const card = document.createElement('div');
       card.className = 'level-card';
       card.innerHTML = `
         <div class="level-card-top">
           <span class="level-num">${lvl.code}</span>
-          <span class="diff-badge">${lvl.difficulty}</span>
+          <div class="level-badges">
+            ${rankBadge}
+            <span class="diff-badge">${lvl.difficulty}</span>
+          </div>
         </div>
         <h3>${lvl.name}</h3>
         <p>${lvl.description}</p>
@@ -1246,7 +1262,12 @@ class CobaltCapstanApp {
     if (!this.saveData.clearedLevels.includes(lvl.id)) {
       this.saveData.clearedLevels.push(lvl.id);
     }
-    this.saveData.bestScores[lvl.id] = Math.max(this.saveData.bestScores[lvl.id] || 0, totalLevelScore);
+    const prevBest = this.saveData.bestScores[lvl.id] || 0;
+    const bestScore = Math.max(prevBest, totalLevelScore);
+    this.saveData.bestScores[lvl.id] = bestScore;
+    if (!this.saveData.bestRanks) this.saveData.bestRanks = {};
+    this.saveData.bestRanks[lvl.id] = this._computeRank(lvl, bestScore);
+    const runRank = this._computeRank(lvl, totalLevelScore);
     this._persistSave();
 
     this.sound.playLevelComplete();
@@ -1272,6 +1293,7 @@ class CobaltCapstanApp {
       <div class="breakdown-row"><span>Time Bonus (${s.elapsed.toFixed(1)}s)</span><span>+${timeBonus}</span></div>
       <div class="breakdown-row"><span>Hull Integrity Bonus (${Math.round(avgHull)}%)</span><span>+${integrityBonus}</span></div>
       ${hintRow}
+      <div class="breakdown-row"><span>Sector Certification Rank</span><span>MEDAL ${runRank}</span></div>
       <div class="breakdown-row total"><span>TOTAL SECTOR SCORE</span><span>${totalLevelScore}</span></div>
     `;
     document.getElementById('complete-title').textContent = `${lvl.code}: ${lvl.name} CLEARED`;
