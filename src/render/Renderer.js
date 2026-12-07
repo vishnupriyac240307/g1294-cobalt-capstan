@@ -1169,7 +1169,26 @@ export class Renderer {
     }
     if (clue.bargeId) {
       const barge = state.barges.find((b) => b.id === clue.bargeId && !b.docked);
-      if (barge) drawPulseRing(barge.x, barge.y, barge.radius + 8, 'TARGET CARGO');
+      if (barge) {
+        drawPulseRing(barge.x, barge.y, barge.radius + 8, 'TARGET CARGO');
+        // Animated dashed suggested chain-route path
+        const cap = state.nodes.find((n) => n.id === (clue.nodeIds || [])[0]);
+        const rel = state.nodes.find((n) => n.id === (clue.relayIds || [])[0]);
+        if (cap) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 176, 32, 0.72)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([10, 8]);
+          ctx.lineDashOffset = -t * 42;
+          ctx.beginPath();
+          ctx.moveTo(cap.x, cap.y);
+          if (rel) ctx.lineTo(rel.x, rel.y);
+          ctx.lineTo(barge.x, barge.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+      }
     }
     if (clue.dockId) {
       const dock = state.docks.find((d) => d.id === clue.dockId);
