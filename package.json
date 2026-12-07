@@ -1,0 +1,18 @@
+{
+  "name": "g1294-cobalt-capstan",
+  "version": "1.2.0",
+  "description": "G1294 - Cobalt Capstan: 2D physics-based industrial puzzle arcade game.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/physics.test.mjs",
+    "check": "node --check src/main.js && node --check src/physics/PhysicsEngine.js && node --check src/render/Renderer.js && node --check sw.js"
+  },
+  "keywords": [
+    "html5-canvas",
+    "2d-physics",
+    "arcade",
+    "puzzle-game",
+    "pwa"
+  ],
+  "license": "MIT"
+}
