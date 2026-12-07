@@ -927,6 +927,46 @@ export class Renderer {
       ctx.stroke();
     }
 
+    // Dock approach speedometer ring when near an open dock
+    if (!barge.docked && Array.isArray(docks)) {
+      let nearestDock = null;
+      let nearestDist = 240;
+      for (const d of docks) {
+        if (d.occupied) continue;
+        const dd = dist(barge, d);
+        if (dd < nearestDist) {
+          nearestDist = dd;
+          nearestDock = d;
+        }
+      }
+      if (nearestDock) {
+        const maxSpd = nearestDock.maxEntrySpeed || 280;
+        const minReb = nearestDock.minRebounds ?? 1;
+        const speedOk = spd <= maxSpd;
+        const rebOk = (barge.reboundCount || 0) >= minReb;
+        const ringColor = !rebOk ? '#ffb020' : speedOk ? '#2ee698' : '#ff4757';
+        const ratio = Math.min(1, spd / maxSpd);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(barge.x, barge.y, barge.radius + 9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(
+          barge.x,
+          barge.y,
+          barge.radius + 9,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.PI * 2 * Math.max(0.12, ratio)
+        );
+        ctx.stroke();
+      }
+    }
+
     ctx.translate(barge.x, barge.y);
     ctx.rotate(barge.angle || 0);
 
