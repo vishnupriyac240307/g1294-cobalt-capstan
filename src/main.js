@@ -324,12 +324,13 @@ class CobaltCapstanApp {
       };
     };
 
-    this.canvas.addEventListener('mousedown', (ev) => {
+    this.canvas.addEventListener('pointerdown', (ev) => {
       if (this.screenMode !== 'playing' || !this.state || this.state.victoryCinematic) return;
       this.sound.init();
       const pt = toWorld(ev);
       this.input.dragStartPos = pt;
       this.input.dragMoved = false;
+      this.input.activePointerId = ev.pointerId;
 
       // 1. Check Capstan Node click/drag
       const node = this.capstans.findNodeAt(this.state.nodes, pt.x, pt.y, 30);
@@ -359,7 +360,7 @@ class CobaltCapstanApp {
       }
     });
 
-    this.canvas.addEventListener('mousemove', (ev) => {
+    this.canvas.addEventListener('pointermove', (ev) => {
       if (this.screenMode !== 'playing' || !this.state) return;
       const pt = toWorld(ev);
       this.input.mouseWorld = pt;
@@ -418,8 +419,10 @@ class CobaltCapstanApp {
       }
     });
 
-    window.addEventListener('mouseup', (ev) => {
+    const handlePointerEnd = (ev) => {
       if (!this.state) return;
+      if (this.input.activePointerId !== undefined && this.input.activePointerId !== ev.pointerId) return;
+      this.input.activePointerId = undefined;
       const pt = toWorld(ev);
 
       if (this.input.draggingFromNode) {
@@ -434,7 +437,7 @@ class CobaltCapstanApp {
 
       if (this.input.draggingBumper) {
         if (!this.input.dragMoved) {
-          // Click to cycle calibrated angles cleanly
+          // Click/tap to cycle calibrated angles cleanly
           const bmp = this.input.draggingBumper;
           const idx = bmp.angles.findIndex((a) => Math.abs(a - bmp.angleDeg) < 4);
           const nextIdx = (idx + 1) % bmp.angles.length;
@@ -449,7 +452,10 @@ class CobaltCapstanApp {
 
       this.input.dragStartPos = null;
       this.input.dragMoved = false;
-    });
+    };
+
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
   }
 
   _findAdjustableBumperAt(x, y) {
