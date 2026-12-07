@@ -1432,6 +1432,15 @@ class CobaltCapstanApp {
     const mom = activeBarge ? Math.round(Math.hypot(activeBarge.vel.x, activeBarge.vel.y) * activeBarge.mass) : 0;
     document.getElementById('hud-momentum-val').textContent = `${mom} kN·s`;
 
+    const avgHull = Math.round(s.barges.reduce((acc, b) => acc + Math.max(0, b.hull), 0) / s.barges.length);
+    const hullBar = document.getElementById('hud-hull-bar');
+    const hullVal = document.getElementById('hud-hull-val');
+    if (hullBar && hullVal) {
+      hullBar.style.width = `${avgHull}%`;
+      hullVal.textContent = `${avgHull}%`;
+      hullVal.className = `telemetry-value ${avgHull > 60 ? 'emerald' : avgHull > 30 ? 'amber' : ''}`;
+    }
+
     // Environmental current HUD
     const curChip = document.getElementById('hud-current-chip');
     const curText = document.getElementById('hud-current-dir');
