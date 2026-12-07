@@ -1237,8 +1237,10 @@ class CobaltCapstanApp {
     const efficiencyBonus = s.stats.chainOps <= lvl.parOps + 2 ? 400 : Math.max(100, 400 - (s.stats.chainOps - lvl.parOps) * 35);
     const avgHull = s.barges.reduce((a, b) => a + b.hull, 0) / s.barges.length;
     const integrityBonus = s.stats.recalls === 0 ? Math.round(avgHull * 5) : 100;
+    const hintsUsed = s.stats.hintsUsed || 0;
+    const noHintBonus = hintsUsed === 0 ? 250 : 0;
 
-    const totalLevelScore = deliveryPts + reboundBonus + timeBonus + efficiencyBonus + integrityBonus;
+    const totalLevelScore = deliveryPts + reboundBonus + timeBonus + efficiencyBonus + integrityBonus + noHintBonus;
     s.score = totalLevelScore;
 
     if (!this.saveData.clearedLevels.includes(lvl.id)) {
@@ -1257,6 +1259,11 @@ class CobaltCapstanApp {
       return;
     }
 
+    const hintRow =
+      hintsUsed === 0
+        ? `<div class="breakdown-row"><span>No-Hint Mastery Bonus</span><span>+${noHintBonus}</span></div>`
+        : `<div class="breakdown-row"><span>Clues Used (${hintsUsed})</span><span>+0</span></div>`;
+
     const breakdown = document.getElementById('complete-breakdown');
     breakdown.innerHTML = `
       <div class="breakdown-row"><span>Cargo Delivery (${s.barges.length} Barge${s.barges.length > 1 ? 's' : ''})</span><span>+${deliveryPts}</span></div>
@@ -1264,6 +1271,7 @@ class CobaltCapstanApp {
       <div class="breakdown-row"><span>Chain Efficiency (${s.stats.chainOps} ops)</span><span>+${efficiencyBonus}</span></div>
       <div class="breakdown-row"><span>Time Bonus (${s.elapsed.toFixed(1)}s)</span><span>+${timeBonus}</span></div>
       <div class="breakdown-row"><span>Hull Integrity Bonus (${Math.round(avgHull)}%)</span><span>+${integrityBonus}</span></div>
+      ${hintRow}
       <div class="breakdown-row total"><span>TOTAL SECTOR SCORE</span><span>${totalLevelScore}</span></div>
     `;
     document.getElementById('complete-title').textContent = `${lvl.code}: ${lvl.name} CLEARED`;
