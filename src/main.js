@@ -40,12 +40,17 @@ class CobaltCapstanApp {
       ambVol: 0.5,
       showGuides: true,
       shakeEnabled: true,
+      offlineMode: false,
     };
+
+    this.offlineReady = false;
+    this.swRegistration = null;
 
     this.saveData = this._loadSave();
     this._applySettingsToAudio();
     this._bindDOM();
     this._bindCanvasInput();
+    this._initOfflineSupport();
     this._refreshMenuStats();
     this._renderLevelCards();
 
@@ -162,6 +167,15 @@ class CobaltCapstanApp {
     byId('setting-shake').addEventListener('change', (e) => {
       this.settings.shakeEnabled = e.target.checked;
       this._persistSave();
+    });
+    byId('setting-offline-mode').addEventListener('change', (e) => {
+      this.settings.offlineMode = e.target.checked;
+      this._persistSave();
+      this._sendSwMessage({ type: 'SET_OFFLINE_MODE', enabled: this.settings.offlineMode });
+      this._updateOfflineUI();
+    });
+    byId('btn-refresh-cache').addEventListener('click', () => {
+      this._refreshOfflineCache();
     });
     byId('btn-reset-progress').addEventListener('click', () => {
       this.saveData = { bestScores: {}, clearedLevels: [], totalScore: 0 };
@@ -458,6 +472,97 @@ class CobaltCapstanApp {
     document.getElementById('setting-amb-vol').value = Math.round(this.settings.ambVol * 100);
     document.getElementById('setting-guides').checked = this.settings.showGuides;
     document.getElementById('setting-shake').checked = this.settings.shakeEnabled;
+    document.getElementById('setting-offline-mode').checked = this.settings.offlineMode;
+    this._updateOfflineUI();
+  }
+
+  _initOfflineSupport() {
+    window.addEventListener('online', () => this._updateOfflineUI());
+    window.addEventListener('offline', () => this._updateOfflineUI());
+
+    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      navigator.serviceWorker
+        .register('./sw.js')
+        .then((reg) => {
+          this.swRegistration = reg;
+          this.offlineReady = true;
+          this._sendSwMessage({ type: 'SET_OFFLINE_MODE', enabled: this.settings.offlineMode });
+          this._updateOfflineUI();
+        })
+        .catch(() => {
+          this.offlineReady = false;
+          this._updateOfflineUI();
+        });
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data?.type === 'CACHE_READY') {
+          this.offlineReady = true;
+          const statusEl = document.getElementById('setting-offline-status');
+          if (statusEl) {
+            statusEl.textContent = `Ready — ${event.data.count} local assets cached`;
+          }
+          this._updateOfflineUI();
+        }
+      });
+    } else {
+      this._updateOfflineUI();
+    }
+  }
+
+  _sendSwMessage(msg) {
+    const target = navigator.serviceWorker?.controller || this.swRegistration?.active;
+    if (target) {
+      target.postMessage(msg);
+    }
+  }
+
+  _refreshOfflineCache() {
+    const statusEl = document.getElementById('setting-offline-status');
+    if (this.swRegistration) {
+      if (statusEl) statusEl.textContent = 'Caching game files for offline play...';
+      this._sendSwMessage({ type: 'REFRESH_CACHE' });
+      this.swRegistration.update().catch(() => {});
+    } else if (statusEl) {
+      statusEl.textContent = 'Serve over http://localhost to activate Service Worker cache.';
+    }
+  }
+
+  _updateOfflineUI() {
+    const isOffline = !navigator.onLine || this.settings.offlineMode;
+    const badge = document.getElementById('menu-offline-badge');
+    const hudChip = document.getElementById('hud-offline-chip');
+    const statusEl = document.getElementById('setting-offline-status');
+
+    if (badge) {
+      badge.classList.toggle('offline-active', isOffline);
+      if (this.settings.offlineMode) {
+        badge.textContent = 'OFFLINE MODE ACTIVE';
+      } else if (!navigator.onLine) {
+        badge.textContent = 'OFFLINE • CACHED PLAY';
+      } else if (this.offlineReady) {
+        badge.textContent = 'ONLINE • OFFLINE READY';
+      } else {
+        badge.textContent = 'LOCAL MODE';
+      }
+    }
+
+    if (hudChip) {
+      hudChip.classList.toggle('hidden', !isOffline);
+    }
+
+    if (statusEl) {
+      if (!('serviceWorker' in navigator) || (location.protocol !== 'http:' && location.protocol !== 'https:')) {
+        statusEl.textContent = 'Local file mode (use http://localhost for Service Worker caching)';
+      } else if (this.settings.offlineMode) {
+        statusEl.textContent = 'Offline-First active — serving directly from local cache';
+      } else if (!navigator.onLine) {
+        statusEl.textContent = 'Network disconnected — running from offline cache';
+      } else if (this.offlineReady) {
+        statusEl.textContent = 'Ready — all assets cached for offline play';
+      } else {
+        statusEl.textContent = 'Initializing offline cache...';
+      }
+    }
   }
 
   _showScreen(mode) {

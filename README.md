@@ -16,6 +16,7 @@ Deep beneath the Earth's crust, the G1294 cobalt haulage network has collapsed. 
   - **Magnetic Ore Tremors** with charge-up telegraphs and radial/swirl field forces
   - **Unstable Engineer Catwalks**, **Collapsing Rock Chutes**, **Moving Hydraulic Barriers**, and **Abyssal Sumps**
 - **Procedural Web Audio Synthesizer**: Real-time underground ambience, ratchet clicks, chain tension acoustics, metallic bumper rebounds, magnetic warning pulses, and victory fanfare—zero external audio assets required.
+- **Full Offline Mode & PWA Support**: Includes a Service Worker (`sw.js`) and Web App Manifest (`manifest.webmanifest`) that cache all game assets locally, plus an **Offline-First Mode** toggle and live connection/cache indicator in Settings.
 
 ---
 

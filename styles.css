@@ -497,13 +497,45 @@ kbd {
   margin-bottom: 22px;
 }
 
+.logo-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
 .project-code {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.22em;
   color: var(--orange);
-  margin-bottom: 4px;
+}
+
+.offline-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(46, 230, 152, 0.45);
+  background: rgba(46, 230, 152, 0.12);
+  color: var(--emerald);
+}
+
+.offline-pill.offline-active {
+  border-color: rgba(255, 176, 32, 0.6);
+  background: rgba(255, 176, 32, 0.16);
+  color: var(--amber);
+}
+
+.setting-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--steel);
+  margin-top: 2px;
 }
 
 .game-title {

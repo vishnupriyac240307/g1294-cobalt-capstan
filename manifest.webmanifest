@@ -1,0 +1,19 @@
+{
+  "name": "G1294 – Cobalt Capstan",
+  "short_name": "Cobalt Capstan",
+  "description": "Deep-crust 2D physics arcade puzzle game with cobalt-alloy capstans, ratchet chains, and angled bumper rebounds.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070a0f",
+  "theme_color": "#070a0f",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

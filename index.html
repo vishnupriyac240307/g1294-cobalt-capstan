@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a0f" />
   <title>G1294 – Cobalt Capstan</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -61,6 +64,10 @@
                 <span class="chip-dot"></span>
                 <span id="hud-tremor-status">MAG: STABLE</span>
               </div>
+              <div id="hud-offline-chip" class="env-chip warn-amber hidden">
+                <span class="chip-dot"></span>
+                <span>OFFLINE MODE</span>
+              </div>
             </div>
             <div class="score-block">
               <span class="telemetry-label">SCORE</span>
@@ -117,7 +124,10 @@
       <section id="screen-menu" class="overlay-screen">
         <div class="menu-panel">
           <div class="logo-header">
-            <div class="project-code">PROJECT // G1294</div>
+            <div class="logo-top-row">
+              <div class="project-code">PROJECT // G1294</div>
+              <div id="menu-offline-badge" class="offline-pill">OFFLINE READY</div>
+            </div>
             <h1 class="game-title">COBALT CAPSTAN</h1>
             <p class="game-subtitle">DEEP-CRUST CHAIN MECHANICS &amp; MOMENTUM RECOVERY</p>
           </div>
@@ -263,6 +273,17 @@
               <span>Screen Shake Effects</span>
               <input id="setting-shake" type="checkbox" checked />
             </label>
+            <label class="setting-row">
+              <span>Offline-First Mode (Use Local Cache)</span>
+              <input id="setting-offline-mode" type="checkbox" />
+            </label>
+            <div class="setting-row offline-status-row">
+              <div>
+                <div>Offline Cache Status</div>
+                <div id="setting-offline-status" class="setting-sub">Checking service worker cache...</div>
+              </div>
+              <button id="btn-refresh-cache" class="mini-btn primary" type="button">CACHE FOR OFFLINE</button>
+            </div>
           </div>
           <div class="modal-footer">
             <button id="btn-reset-progress" class="btn-industrial danger-outline">CLEAR SAVED SCORES</button>
