@@ -23,19 +23,19 @@ export class Renderer {
   /**
    * Animated industrial background rendered behind the Main Menu.
    */
-  renderMenuBackground(dt) {
+  renderMenuBackground(dt, theme = null) {
     this.menuTime += dt;
     const ctx = this.ctx;
     ctx.save();
 
     const grad = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
-    grad.addColorStop(0, '#060a12');
-    grad.addColorStop(1, '#0e1b30');
+    grad.addColorStop(0, theme?.bgTop || '#060a12');
+    grad.addColorStop(1, theme?.bgBottom || '#0e1b30');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
     // Distant mine arches and steel girders
-    ctx.strokeStyle = 'rgba(52, 130, 255, 0.08)';
+    ctx.strokeStyle = theme?.gridLine || 'rgba(52, 130, 255, 0.08)';
     ctx.lineWidth = 2;
     for (let x = 80; x < WORLD_WIDTH; x += 220) {
       ctx.beginPath();
@@ -47,15 +47,15 @@ export class Renderer {
     }
 
     // Giant rotating background capstan gears
-    this._drawGear(ctx, 210, 520, 140, 14, this.menuTime * 0.15, 'rgba(34, 227, 255, 0.08)');
+    this._drawGear(ctx, 210, 520, 140, 14, this.menuTime * 0.15, theme?.gridLine || 'rgba(34, 227, 255, 0.08)');
     this._drawGear(ctx, 1080, 220, 175, 16, -this.menuTime * 0.12, 'rgba(255, 122, 26, 0.07)');
-    this._drawGear(ctx, 640, 360, 220, 20, this.menuTime * 0.08, 'rgba(52, 130, 255, 0.07)');
+    this._drawGear(ctx, 640, 360, 220, 20, this.menuTime * 0.08, theme?.gridLine || 'rgba(52, 130, 255, 0.07)');
 
     // Glowing crystal silhouettes
-    this._drawCrystalCluster(ctx, 110, 660, '#22e3ff', 1.4, this.menuTime);
-    this._drawCrystalCluster(ctx, 1150, 650, '#3482ff', 1.6, this.menuTime + 1.5);
+    this._drawCrystalCluster(ctx, 110, 660, theme?.crystal || '#22e3ff', 1.4, this.menuTime);
+    this._drawCrystalCluster(ctx, 1150, 650, theme?.primary || '#3482ff', 1.6, this.menuTime + 1.5);
 
-    this._updateAndDrawMotes(ctx, dt, '#22e3ff');
+    this._updateAndDrawMotes(ctx, dt, theme?.accent || '#22e3ff');
     ctx.restore();
   }
 
@@ -76,15 +76,16 @@ export class Renderer {
       ctx.translate(sx, sy);
     }
 
-    // 1. Background gradient & strata
+    // 1. Background gradient & strata (tinted by active user theme when non-default)
     const t = level.theme;
+    const customTheme = options.theme && options.theme.id !== 'cobalt' ? options.theme : null;
     const bg = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
-    bg.addColorStop(0, t.bgTop);
-    bg.addColorStop(1, t.bgBottom);
+    bg.addColorStop(0, customTheme ? customTheme.bgTop : t.bgTop);
+    bg.addColorStop(1, customTheme ? customTheme.bgBottom : t.bgBottom);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-    this._drawMineBackdrop(ctx, state);
+    this._drawMineBackdrop(ctx, state, customTheme);
 
     // 2. Central Cobalt Core Reactor (Level 4)
     if (level.hasCoreReactor) {
@@ -172,7 +173,7 @@ export class Renderer {
     particles.render(ctx);
 
     // 17. Ambient drifting dust & lighting vignette
-    this._updateAndDrawMotes(ctx, 1 / 60, level.theme.crystalColor);
+    this._updateAndDrawMotes(ctx, 1 / 60, customTheme ? customTheme.crystal : level.theme.crystalColor);
 
     if (state.victoryCinematic) {
       this._drawVictoryCinematicOverlay(ctx, state);
@@ -181,10 +182,10 @@ export class Renderer {
     ctx.restore();
   }
 
-  _drawMineBackdrop(ctx, state) {
+  _drawMineBackdrop(ctx, state, customTheme = null) {
     const t = state.elapsed;
     // Steel support ribs & industrial mining rails
-    ctx.strokeStyle = 'rgba(143, 163, 188, 0.08)';
+    ctx.strokeStyle = customTheme ? customTheme.gridLine : 'rgba(143, 163, 188, 0.08)';
     ctx.lineWidth = 2;
     for (let x = 140; x < WORLD_WIDTH; x += 260) {
       ctx.beginPath();
@@ -214,8 +215,9 @@ export class Renderer {
     this._drawGear(ctx, 980, 280, 90, 14, -t * 0.2, 'rgba(34, 227, 255, 0.05)');
 
     // Crystal clusters tucked in corners
-    this._drawCrystalCluster(ctx, 88, 636, state.level.theme.crystalColor, 0.9, t);
-    this._drawCrystalCluster(ctx, 1188, 636, state.level.theme.crystalColor, 1.0, t + 2.1);
+    const crystalClr = customTheme ? customTheme.crystal : state.level.theme.crystalColor;
+    this._drawCrystalCluster(ctx, 88, 636, crystalClr, 0.9, t);
+    this._drawCrystalCluster(ctx, 1188, 636, crystalClr, 1.0, t + 2.1);
 
     // Overhead amber worklights
     for (const lx of [220, 640, 1060]) {

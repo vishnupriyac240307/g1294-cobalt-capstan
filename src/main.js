@@ -1109,8 +1109,9 @@ class CobaltCapstanApp {
     const rawDt = Math.min(0.05, (now - this.lastTime) / 1000);
     this.lastTime = now;
 
+    const activeTheme = getThemeById(this.settings.theme);
     if (this.screenMode === 'menu' || this.screenMode === 'levels' || this.screenMode === 'howto' || this.screenMode === 'settings') {
-      this.renderer.renderMenuBackground(rawDt);
+      this.renderer.renderMenuBackground(rawDt, activeTheme);
     } else if (this.state) {
       if (this.screenMode === 'playing') {
         this._updateGameplay(rawDt);
@@ -1119,6 +1120,7 @@ class CobaltCapstanApp {
         showGuides: this.settings.showGuides,
         shakeEnabled: this.settings.shakeEnabled,
         physics: this.physics,
+        theme: activeTheme,
       });
     }
 
