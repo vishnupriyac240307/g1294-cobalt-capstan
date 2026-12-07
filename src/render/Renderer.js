@@ -169,7 +169,12 @@ export class Renderer {
     // 15. Mining Engineer Character
     this._drawEngineer(ctx, engineer, state);
 
-    // 16. Particles, Shockwaves, Floating Text
+    // 16. Interactive Tactical Clue Overlays
+    if (state.hintOpen && state.hintVisuals && !state.victoryCinematic) {
+      this._drawClueOverlays(ctx, state);
+    }
+
+    // 17. Particles, Shockwaves, Floating Text
     particles.render(ctx);
 
     // 17. Ambient drifting dust & lighting vignette
@@ -1128,6 +1133,48 @@ export class Renderer {
     ctx.restore();
 
     ctx.restore();
+  }
+
+  _drawClueOverlays(ctx, state) {
+    const clue = state.level.clueTargets?.[state.hintIdx];
+    if (!clue) return;
+    const t = state.elapsed;
+    const pulse = 0.6 + 0.4 * Math.sin(t * 5.5);
+
+    const drawPulseRing = (x, y, r, label) => {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 176, 32, ${0.55 + 0.35 * pulse})`;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(x, y, r + pulse * 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (label) {
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd67c';
+        ctx.fillText(label, x, y - r - 12);
+      }
+      ctx.restore();
+    };
+
+    for (const nid of clue.nodeIds || []) {
+      const node = state.nodes.find((n) => n.id === nid);
+      if (node) drawPulseRing(node.x, node.y, 26, 'CLUE TARGET');
+    }
+    for (const rid of clue.relayIds || []) {
+      const rel = state.nodes.find((n) => n.id === rid);
+      if (rel) drawPulseRing(rel.x, rel.y, 20, 'VIA RELAY');
+    }
+    if (clue.bargeId) {
+      const barge = state.barges.find((b) => b.id === clue.bargeId && !b.docked);
+      if (barge) drawPulseRing(barge.x, barge.y, barge.radius + 8, 'TARGET CARGO');
+    }
+    if (clue.dockId) {
+      const dock = state.docks.find((d) => d.id === clue.dockId);
+      if (dock) drawPulseRing(dock.x, dock.y, dock.radius + 8, 'DESTINATION');
+    }
   }
 
   _updateAndDrawMotes(ctx, dt, color) {
