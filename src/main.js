@@ -6,6 +6,7 @@ import { LEVEL_CONFIGS } from './levels/levels.js';
 import { PhysicsEngine, WORLD_HEIGHT, WORLD_WIDTH } from './physics/PhysicsEngine.js';
 import { clamp, closestPointOnSegment, dist } from './physics/Vector2.js';
 import { Renderer } from './render/Renderer.js';
+import { getThemeById, THEME_ORDER } from './themes/themes.js';
 
 const STORAGE_KEY = 'g1294_cobalt_capstan_save_v1';
 
@@ -42,6 +43,7 @@ class CobaltCapstanApp {
       shakeEnabled: true,
       offlineMode: false,
       touchPad: window.matchMedia('(pointer: coarse)').matches,
+      theme: 'cobalt',
     };
 
     this.offlineReady = false;
@@ -49,6 +51,7 @@ class CobaltCapstanApp {
 
     this.saveData = this._loadSave();
     this._applySettingsToAudio();
+    this._applyTheme();
     this._bindDOM();
     this._bindCanvasInput();
     this._initOfflineSupport();
@@ -166,6 +169,12 @@ class CobaltCapstanApp {
       this.settings.showGuides = e.target.checked;
       this._persistSave();
     });
+    byId('setting-theme').addEventListener('change', (e) => {
+      this.settings.theme = e.target.value;
+      this._applyTheme();
+      this._persistSave();
+    });
+    byId('btn-menu-theme').addEventListener('click', () => this._cycleTheme());
     byId('setting-shake').addEventListener('change', (e) => {
       this.settings.shakeEnabled = e.target.checked;
       this._persistSave();
@@ -200,6 +209,7 @@ class CobaltCapstanApp {
 
     // HUD buttons
     byId('btn-hud-hint').addEventListener('click', () => this.toggleHintPanel());
+    byId('btn-hud-theme').addEventListener('click', () => this._cycleTheme());
     byId('btn-hint').addEventListener('click', () => this.toggleHintPanel());
     byId('btn-hint-next').addEventListener('click', () => this.nextHint());
     byId('btn-hint-close').addEventListener('click', () => this.closeHintPanel());
@@ -352,6 +362,10 @@ class CobaltCapstanApp {
         case 'KeyH':
           e.preventDefault();
           this.toggleHintPanel();
+          break;
+        case 'KeyT':
+          e.preventDefault();
+          this._cycleTheme();
           break;
         case 'KeyM':
           this.settings.soundEnabled = !this.settings.soundEnabled;
@@ -553,8 +567,33 @@ class CobaltCapstanApp {
     document.getElementById('setting-guides').checked = this.settings.showGuides;
     document.getElementById('setting-shake').checked = this.settings.shakeEnabled;
     document.getElementById('setting-touch-pad').checked = Boolean(this.settings.touchPad);
+    document.getElementById('setting-theme').value = this.settings.theme || 'cobalt';
     document.getElementById('setting-offline-mode').checked = this.settings.offlineMode;
     this._updateOfflineUI();
+  }
+
+  _applyTheme() {
+    const theme = getThemeById(this.settings.theme);
+    document.documentElement.dataset.theme = theme.id;
+    const menuBtn = document.getElementById('btn-menu-theme');
+    if (menuBtn) {
+      menuBtn.textContent = `🎨 THEME: ${theme.id.toUpperCase()}`;
+    }
+  }
+
+  _cycleTheme() {
+    const idx = THEME_ORDER.indexOf(this.settings.theme || 'cobalt');
+    const nextId = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+    this.settings.theme = nextId;
+    this._applyTheme();
+    this._persistSave();
+    const sel = document.getElementById('setting-theme');
+    if (sel) sel.value = nextId;
+    this.sound.playCapstanActivate();
+    if (this.state && this.screenMode === 'playing') {
+      const t = getThemeById(nextId);
+      this.state.particles.emitText(640, 108, `THEME: ${t.name.toUpperCase()}`, t.accent);
+    }
   }
 
   _syncTouchPadUI() {
