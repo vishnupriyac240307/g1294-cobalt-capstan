@@ -217,8 +217,12 @@ class CobaltCapstanApp {
     byId('btn-hud-hint').addEventListener('click', () => this.toggleHintPanel());
     byId('btn-hud-theme').addEventListener('click', () => this._cycleTheme());
     byId('btn-hint').addEventListener('click', () => this.toggleHintPanel());
+    byId('btn-hint-prev').addEventListener('click', () => this.prevHint());
     byId('btn-hint-next').addEventListener('click', () => this.nextHint());
     byId('btn-hint-close').addEventListener('click', () => this.closeHintPanel());
+    document.querySelectorAll('#hud-hint-dots .hint-dot').forEach((dot) => {
+      dot.addEventListener('click', () => this.selectHint(Number(dot.dataset.clue || 0)));
+    });
     byId('btn-hud-pause').addEventListener('click', () => this.togglePause());
     byId('btn-hud-mute').addEventListener('click', () => {
       this.settings.soundEnabled = !this.settings.soundEnabled;
@@ -881,7 +885,21 @@ class CobaltCapstanApp {
     if (!this.state || this.screenMode !== 'playing') return;
     const hints = this.state.level.hints || [];
     if (hints.length === 0) return;
-    this.state.hintIdx = (this.state.hintIdx + 1) % hints.length;
+    this.selectHint((this.state.hintIdx + 1) % hints.length);
+  }
+
+  prevHint() {
+    if (!this.state || this.screenMode !== 'playing') return;
+    const hints = this.state.level.hints || [];
+    if (hints.length === 0) return;
+    this.selectHint((this.state.hintIdx - 1 + hints.length) % hints.length);
+  }
+
+  selectHint(idx) {
+    if (!this.state || this.screenMode !== 'playing') return;
+    const hints = this.state.level.hints || [];
+    if (hints.length === 0) return;
+    this.state.hintIdx = clamp(idx, 0, hints.length - 1);
     this.state.hintOpen = true;
     this.state.stats.hintsUsed = Math.max(this.state.stats.hintsUsed, this.state.hintIdx + 1);
     this._renderHintPanel();
@@ -902,6 +920,9 @@ class CobaltCapstanApp {
     if (banner) banner.classList.add('hidden');
     document.getElementById('hud-hint-step').textContent = `${this.state.hintIdx + 1} / ${hints.length}`;
     document.getElementById('hud-hint-text').textContent = hints[this.state.hintIdx];
+    document.querySelectorAll('#hud-hint-dots .hint-dot').forEach((dot, i) => {
+      dot.classList.toggle('active', i === this.state.hintIdx);
+    });
     panel.classList.remove('hidden');
   }
 
