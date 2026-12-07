@@ -470,6 +470,51 @@ kbd {
   color: #e6eef8;
 }
 
+.touch-pad {
+  pointer-events: none;
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 52px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 9;
+}
+
+.touch-group {
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.touch-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(143, 163, 188, 0.4);
+  background: rgba(12, 19, 30, 0.82);
+  color: var(--silver);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+.touch-btn:active {
+  transform: scale(0.95);
+  border-color: var(--cyan);
+  background: rgba(34, 227, 255, 0.22);
+}
+
+.touch-btn.accent {
+  border-color: rgba(34, 227, 255, 0.6);
+  color: var(--cyan);
+}
+
 /* ================= OVERLAYS ================= */
 .overlay-screen {
   position: absolute;

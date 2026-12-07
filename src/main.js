@@ -41,6 +41,7 @@ class CobaltCapstanApp {
       showGuides: true,
       shakeEnabled: true,
       offlineMode: false,
+      touchPad: window.matchMedia('(pointer: coarse)').matches,
     };
 
     this.offlineReady = false;
@@ -168,6 +169,11 @@ class CobaltCapstanApp {
       this.settings.shakeEnabled = e.target.checked;
       this._persistSave();
     });
+    byId('setting-touch-pad').addEventListener('change', (e) => {
+      this.settings.touchPad = e.target.checked;
+      this._persistSave();
+      this._syncTouchPadUI();
+    });
     byId('setting-offline-mode').addEventListener('change', (e) => {
       this.settings.offlineMode = e.target.checked;
       this._persistSave();
@@ -206,6 +212,38 @@ class CobaltCapstanApp {
     byId('btn-ratchet-up').addEventListener('click', () => this._ratchetSelected(1));
     byId('btn-ratchet-down').addEventListener('click', () => this._ratchetSelected(-1));
     byId('btn-unlatch').addEventListener('click', () => this._unlatchSelected());
+
+    // On-screen touch controls
+    const bindHoldBtn = (id, key) => {
+      const el = byId(id);
+      if (!el) return;
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.sound.init();
+        this.input[key] = true;
+      });
+      const release = () => {
+        this.input[key] = false;
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+      el.addEventListener('pointerleave', release);
+    };
+    bindHoldBtn('touch-left', 'left');
+    bindHoldBtn('touch-right', 'right');
+    byId('touch-jump').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      this.sound.init();
+      this.input.jumpPressed = true;
+    });
+    byId('touch-interact').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      this.sound.init();
+      if (this.screenMode === 'playing' && this.state && !this.state.victoryCinematic) {
+        this._handleEngineerInteract();
+      }
+    });
+    this._syncTouchPadUI();
 
     // Pause Menu
     byId('btn-resume').addEventListener('click', () => this.togglePause());
@@ -478,8 +516,14 @@ class CobaltCapstanApp {
     document.getElementById('setting-amb-vol').value = Math.round(this.settings.ambVol * 100);
     document.getElementById('setting-guides').checked = this.settings.showGuides;
     document.getElementById('setting-shake').checked = this.settings.shakeEnabled;
+    document.getElementById('setting-touch-pad').checked = Boolean(this.settings.touchPad);
     document.getElementById('setting-offline-mode').checked = this.settings.offlineMode;
     this._updateOfflineUI();
+  }
+
+  _syncTouchPadUI() {
+    const pad = document.getElementById('hud-touch-pad');
+    if (pad) pad.classList.toggle('hidden', !this.settings.touchPad);
   }
 
   _initOfflineSupport() {

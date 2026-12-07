@@ -83,6 +83,17 @@
         </div>
 
         <!-- Bottom Action Strip -->
+        <div id="hud-touch-pad" class="touch-pad hidden" aria-label="On-Screen Touch Controls">
+          <div class="touch-group">
+            <button id="touch-left" class="touch-btn" type="button" aria-label="Move Left">◀</button>
+            <button id="touch-right" class="touch-btn" type="button" aria-label="Move Right">▶</button>
+          </div>
+          <div class="touch-group">
+            <button id="touch-jump" class="touch-btn" type="button" aria-label="Jump">▲</button>
+            <button id="touch-interact" class="touch-btn accent" type="button" aria-label="Interact Capstan">E</button>
+          </div>
+        </div>
+
         <div class="hud-bottom">
           <div class="control-pills">
             <span class="pill"><kbd>A</kbd><kbd>D</kbd> Move</span>
@@ -272,6 +283,10 @@
             <label class="setting-row">
               <span>Screen Shake Effects</span>
               <input id="setting-shake" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>On-Screen Touch Controls</span>
+              <input id="setting-touch-pad" type="checkbox" />
             </label>
             <label class="setting-row">
               <span>Offline-First Mode (Use Local Cache)</span>
