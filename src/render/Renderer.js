@@ -1194,6 +1194,28 @@ export class Renderer {
       const dock = state.docks.find((d) => d.id === clue.dockId);
       if (dock) drawPulseRing(dock.x, dock.y, dock.radius + 8, 'DESTINATION');
     }
+    for (const tb of clue.bumpers || []) {
+      const bmp = state.bumpers.find((b) => b.id === tb.id);
+      if (!bmp) continue;
+      const rad = (tb.targetAngle * Math.PI) / 180;
+      const dx = Math.cos(rad) * bmp.halfLen;
+      const dy = Math.sin(rad) * bmp.halfLen;
+      const aligned = Math.abs(bmp.angleDeg - tb.targetAngle) < 3;
+      ctx.save();
+      ctx.strokeStyle = aligned ? '#2ee698' : 'rgba(255, 176, 32, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([8, 5]);
+      ctx.beginPath();
+      ctx.moveTo(bmp.cx - dx, bmp.cy - dy);
+      ctx.lineTo(bmp.cx + dx, bmp.cy + dy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = aligned ? '#2ee698' : '#ffd67c';
+      ctx.fillText(aligned ? `ALIGNED ${tb.targetAngle}° ✓` : `TARGET ${tb.targetAngle}°`, bmp.cx, bmp.cy - 24);
+      ctx.restore();
+    }
   }
 
   _updateAndDrawMotes(ctx, dt, color) {
