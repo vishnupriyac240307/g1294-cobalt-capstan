@@ -1172,6 +1172,13 @@ class CobaltCapstanApp {
           this.sound.playTremorWarning();
           s.particles.emitText(mag.x, mag.y - 36, 'MAG TREMOR INCOMING!', '#ffb020');
         },
+        onCurrentShift: (cur) => {
+          this.sound.playCurrentShift();
+          const cx = cur.x + cur.w * 0.5;
+          const cy = cur.y + cur.h * 0.5;
+          s.particles.emitRing(cx, cy, Math.min(cur.w, cur.h) * 0.55, '#22e3ff', 0.5);
+          s.particles.emitText(cx, cur.y + 18, `CURRENT → ${cur.currentDir.label}`, '#22e3ff');
+        },
         onTremorActive: (mag) => {
           this.sound.playTremorActive();
           s.shake = Math.min(1, s.shake + 0.45);
