@@ -1,4 +1,4 @@
-const CACHE_NAME = 'g1294-cobalt-capstan-v2';
+const CACHE_NAME = 'g1294-cobalt-capstan-v3';
 
 const CORE_ASSETS = [
   './',

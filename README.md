@@ -64,7 +64,14 @@ python3 -m http.server 8080
 npx serve .
 ```
 
-Then open `http://localhost:8080` in any modern desktop browser.
+Then open `http://localhost:8080` in any modern desktop or touch browser.
+
+### Automated Physics Verification
+
+```bash
+npm run check
+npm test
+```
 
 ---
 
@@ -74,8 +81,16 @@ Then open `http://localhost:8080` in any modern desktop browser.
 g1294-cobalt-capstan/
 ├── index.html                   # Single-screen viewport, HUD & modal screens
 ├── styles.css                   # Obsidian/cobalt/amber industrial UI styling
+├── manifest.webmanifest         # PWA manifest for standalone offline play
+├── sw.js                        # Service Worker asset cache
+├── package.json                 # Node test & syntax verification scripts
 ├── README.md                    # Project documentation
 ├── .gitignore                   # Standard exclusions
+├── .github/workflows/ci.yml     # GitHub Actions syntax & physics CI
+├── assets/
+│   └── icon.svg                 # Vector app emblem
+├── tests/
+│   └── physics.test.mjs         # Deterministic 4-sector & physics test suite
 └── src/
     ├── main.js                  # Game loop, input orchestration, HUD & persistence
     ├── audio/
