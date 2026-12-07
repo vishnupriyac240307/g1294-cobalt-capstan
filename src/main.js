@@ -831,6 +831,7 @@ class CobaltCapstanApp {
       level: cfg,
       elapsed: 0,
       score: 0,
+      displayScore: 0,
       shake: 0,
       engineer: new Engineer(cfg.engineerSpawn.x, cfg.engineerSpawn.y),
       platforms,
@@ -1311,6 +1312,9 @@ class CobaltCapstanApp {
     }
 
     s.particles.update(dt);
+    if (s.displayScore < s.score) {
+      s.displayScore = Math.min(s.score, s.displayScore + Math.max(12, Math.ceil((s.score - s.displayScore) * 0.2)));
+    }
     this._updateHUD();
   }
 
@@ -1472,7 +1476,10 @@ class CobaltCapstanApp {
       magChip.className = 'env-chip';
     }
 
-    document.getElementById('hud-score').textContent = String(s.score).padStart(5, '0');
+    const scoreEl = document.getElementById('hud-score');
+    const shownScore = Math.round(s.displayScore ?? s.score);
+    scoreEl.textContent = String(shownScore).padStart(5, '0');
+    scoreEl.classList.toggle('bump', shownScore < s.score);
   }
 }
 

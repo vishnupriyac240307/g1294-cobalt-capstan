@@ -343,6 +343,12 @@ body {
   font-weight: 800;
   color: var(--cyan);
   letter-spacing: 0.04em;
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+
+.score-val.bump {
+  transform: scale(1.16);
+  color: var(--emerald);
 }
 
 .hud-actions {
