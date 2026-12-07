@@ -126,7 +126,9 @@ export class CapstanManager {
       damping: capstanNode.damping || 6.5,
       maxForce: capstanNode.maxForce || 3400,
       tension: 0.12,
+      stress: 0,
       pinched: false,
+      manualCrankBoost: false,
     };
 
     state.chains.push(newChain);

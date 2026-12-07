@@ -450,8 +450,8 @@ export const LEVEL_CONFIGS = [
       {
         id: 'b2',
         label: 'BETA (17t)',
-        x: 275,
-        y: 525,
+        x: 135,
+        y: 382,
         mass: 1.35,
         radius: 27,
         color: '#ffb020',
@@ -481,7 +481,8 @@ export const LEVEL_CONFIGS = [
       { a: { x: 42, y: 74 }, b: { x: 1238, y: 74 }, halfThickness: 10, restitution: 0.55 },
       { a: { x: 42, y: 74 }, b: { x: 42, y: 650 }, halfThickness: 10, restitution: 0.55 },
       { a: { x: 1238, y: 74 }, b: { x: 1238, y: 650 }, halfThickness: 10, restitution: 0.55 },
-      // Continuous haulage bridge floor across lower chasm except narrow hazard sump
+      // Staggered staging shelf for Beta & continuous haulage bridge floor for Alpha
+      { a: { x: 42, y: 420 }, b: { x: 210, y: 424 }, halfThickness: 11, restitution: 0.45, friction: 0.03 },
       { a: { x: 42, y: 560 }, b: { x: 425, y: 560 }, halfThickness: 12, restitution: 0.45, friction: 0.03 },
       // Bulkhead 1 (top-down)
       { a: { x: 445, y: 74 }, b: { x: 445, y: 365 }, halfThickness: 20, restitution: 0.5, isBulkhead: true },

@@ -8,9 +8,9 @@ Deep beneath the Earth's crust, the G1294 cobalt haulage network has collapsed. 
 
 ## Key Mechanics
 
-- **Two-Node & Multi-Node Capstans**: Connect mechanical anchor chains between capstan winches, relay sheaves, and heavy cargo barges. Interlocked arrays require specific engagement sequences.
-- **Ratchet-Driven Chain Tension**: Wind (`R`) or slacken (`Q`) discrete ratchet notches to build spring-damper tension, then snap-release (`F`) the pawl to launch barges with momentum.
-- **Indirect Angled Bumper Rebounds**: Solid rock bulkheads block direct paths. Barge deliveries require banking off calibrated angled bumper deflectors (`click` to cycle angles or `drag` to fine-tune) and entering docks within safe speed limits.
+- **Two-Node & Multi-Node Capstans**: Connect mechanical anchor chains between capstan winches, relay sheaves, and heavy cargo barges. Interlocked arrays require specific engagement sequences, and operating a capstan on-site grants a **×1.2 manual crank boost**.
+- **Ratchet-Driven Chain Tension & Stress**: Wind (`R`) or slacken (`Q`) discrete ratchet notches to build spring-damper tension, then snap-release (`F`) the pawl to launch barges with momentum. Chains pinched by rock or overloaded during magnetic surges accumulate stress and can snap.
+- **Indirect Angled Bumper Rebounds & Trajectory Predictor**: Solid rock bulkheads block direct paths. Barge deliveries require banking off calibrated angled bumper deflectors (`click` to cycle angles or `drag` to fine-tune), assisted by a live ballistic & rebound trajectory predictor, and multi-barge sectors model elastic barge-to-barge collisions.
 - **Environmental Hazards**:
   - **Shifting Underground Currents** with cycle countdowns and directional warning states
   - **Magnetic Ore Tremors** with charge-up telegraphs and radial/swirl field forces

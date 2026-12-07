@@ -831,6 +831,7 @@ class CobaltCapstanApp {
       this.renderer.renderScene(this.state, {
         showGuides: this.settings.showGuides,
         shakeEnabled: this.settings.shakeEnabled,
+        physics: this.physics,
       });
     }
 
@@ -896,6 +897,9 @@ class CobaltCapstanApp {
 
     const near = this.capstans.findNearestCapstanToEngineer(s.nodes, s.engineer, 88);
     s.nearNodeId = near ? near.id : null;
+    for (const ch of s.chains) {
+      ch.manualCrankBoost = ch.capstanId === s.nearNodeId;
+    }
 
     // Fixed-timestep physics substeps
     const FIXED_DT = 1 / 120;
@@ -911,6 +915,19 @@ class CobaltCapstanApp {
           s.particles.emitSparks(cp.x, cp.y, 14, '#ff7a1a', 220, Math.atan2(normal.y, normal.x));
           s.particles.emitRing(cp.x, cp.y, 52, '#ffb020', 0.35);
           s.particles.emitText(cp.x, cp.y - 18, 'BANK +150', '#ffb020');
+        },
+        onBargeCollide: (b1, b2, cp, speed) => {
+          this.sound.playMetalCollision(speed);
+          s.shake = Math.min(1, s.shake + speed / 650);
+          s.particles.emitSparks(cp.x, cp.y, 14, '#22e3ff', 190);
+          s.particles.emitRing(cp.x, cp.y, 44, '#22e3ff', 0.3);
+        },
+        onChainSnap: (chain, barge) => {
+          this.sound.playUnlatch();
+          s.shake = Math.min(1, s.shake + 0.45);
+          s.particles.emitSparks(chain.capstanNode.x, chain.capstanNode.y, 16, '#ff4757', 210);
+          s.particles.emitText(barge.x, barge.y - 34, 'CHAIN SNAPPED!', '#ff4757');
+          s.chains = s.chains.filter((c) => c.active);
         },
         onWallHit: (barge, seg, cp, speed) => {
           this.sound.playMetalCollision(speed);

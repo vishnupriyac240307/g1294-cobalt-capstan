@@ -231,6 +231,14 @@ export class PhysicsEngine {
       }
 
       // Apply capstan chain tension forces
+      let inActiveTremor = false;
+      for (const mag of magnetics) {
+        if (mag.state === 'active' && dist(barge, mag) < mag.radius) {
+          inActiveTremor = true;
+          break;
+        }
+      }
+
       for (const chain of chains) {
         if (!chain.active || chain.bargeId !== barge.id) continue;
 
@@ -251,21 +259,17 @@ export class PhysicsEngine {
         }
 
         const extension = totalLen - chain.targetLength;
+        const boost = chain.manualCrankBoost ? 1.2 : 1.0;
         if (extension > 0) {
           const pullDir = norm({ x: pullOrigin.x - barge.x, y: pullOrigin.y - barge.y });
           // Stiff mechanical spring + velocity damping along rope axis
-          const k = chain.stiffness || 28;
+          const k = (chain.stiffness || 28) * boost;
           const c = chain.damping || 6.5;
           const vAlong = dot(barge.vel, pullDir);
-          const springForce = clamp(extension * k - vAlong * c, 0, chain.maxForce || 3400);
+          const springForce = clamp(extension * k - vAlong * c, 0, (chain.maxForce || 3400) * boost);
 
           // Add slight magnetic tremor jitter if any tremor is active nearby
-          let jitter = 1;
-          for (const mag of magnetics) {
-            if (mag.state === 'active' && dist(barge, mag) < mag.radius) {
-              jitter = 1 + Math.sin(state.elapsed * 32) * 0.14;
-            }
-          }
+          const jitter = inActiveTremor ? 1 + Math.sin(state.elapsed * 32) * 0.14 : 1;
 
           fx += pullDir.x * springForce * jitter;
           fy += pullDir.y * springForce * jitter;
@@ -277,6 +281,22 @@ export class PhysicsEngine {
           );
         } else {
           chain.tension = (chain.ratchetStep / chain.maxRatchet) * 0.25;
+        }
+
+        // Accumulate chain stress when pinched by rock or overloaded during a magnetic surge
+        if (chain.pinched) {
+          chain.stress = Math.min(1, (chain.stress || 0) + dt * 0.58);
+        } else if (inActiveTremor && chain.tension > 0.88) {
+          chain.stress = Math.min(1, (chain.stress || 0) + dt * 0.45);
+        } else {
+          chain.stress = Math.max(0, (chain.stress || 0) - dt * 0.42);
+        }
+
+        if (chain.stress >= 1) {
+          chain.active = false;
+          if (callbacks.onChainSnap) {
+            callbacks.onChainSnap(chain, barge);
+          }
         }
       }
 
@@ -469,5 +489,128 @@ export class PhysicsEngine {
         }
       }
     }
+
+    // 10. Barge-to-barge elastic collisions
+    for (let i = 0; i < barges.length; i++) {
+      const b1 = barges[i];
+      if (b1.docked || b1.destroyed) continue;
+      for (let j = i + 1; j < barges.length; j++) {
+        const b2 = barges[j];
+        if (b2.docked || b2.destroyed) continue;
+
+        const dx = b2.x - b1.x;
+        const dy = b2.y - b1.y;
+        const d = Math.hypot(dx, dy);
+        const minDist = b1.radius + b2.radius;
+
+        if (d < minDist) {
+          const n = d > 1e-5 ? { x: dx / d, y: dy / d } : { x: 1, y: 0 };
+          const overlap = minDist - d;
+          const invM1 = 1 / b1.mass;
+          const invM2 = 1 / b2.mass;
+          const invSum = invM1 + invM2;
+
+          b1.x -= n.x * overlap * (invM1 / invSum);
+          b1.y -= n.y * overlap * (invM1 / invSum);
+          b2.x += n.x * overlap * (invM2 / invSum);
+          b2.y += n.y * overlap * (invM2 / invSum);
+
+          const rvx = b2.vel.x - b1.vel.x;
+          const rvy = b2.vel.y - b1.vel.y;
+          const vn = rvx * n.x + rvy * n.y;
+
+          if (vn < 0) {
+            const e = 0.85;
+            const impulse = (-(1 + e) * vn) / invSum;
+            b1.vel.x -= impulse * invM1 * n.x;
+            b1.vel.y -= impulse * invM1 * n.y;
+            b2.vel.x += impulse * invM2 * n.x;
+            b2.vel.y += impulse * invM2 * n.y;
+
+            const tang = perp(n);
+            const vt = rvx * tang.x + rvy * tang.y;
+            b1.angularVel -= (vt / b1.radius) * 0.2;
+            b2.angularVel += (vt / b2.radius) * 0.2;
+
+            const impactSpeed = -vn;
+            if (impactSpeed > 480) {
+              const dmg = Math.min(18, Math.round((impactSpeed - 460) * 0.05));
+              b1.hull = Math.max(0, b1.hull - dmg);
+              b2.hull = Math.max(0, b2.hull - dmg);
+            }
+            if (impactSpeed > 45 && callbacks.onBargeCollide) {
+              const contactPt = {
+                x: b1.x + n.x * b1.radius,
+                y: b1.y + n.y * b1.radius,
+              };
+              callbacks.onBargeCollide(b1, b2, contactPt, impactSpeed);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Simulates a short forward ballistic + rebound trajectory for visual aiming guides.
+   */
+  predictBargePath(state, barge, steps = 40, dt = 1 / 30) {
+    const points = [{ x: barge.x, y: barge.y }];
+    const bouncePoints = [];
+    let px = barge.x;
+    let py = barge.y;
+    let vx = barge.vel.x;
+    let vy = barge.vel.y;
+
+    const segments = [
+      ...state.walls.map((w) => ({ ...w, isBumper: false })),
+      ...state.bumpers.map((b) => ({ ...b, isBumper: true })),
+    ];
+
+    for (let s = 0; s < steps; s++) {
+      let fx = 0;
+      let fy = barge.mass * this.bargeGravity;
+
+      for (const cur of state.currents) {
+        if (px >= cur.x && px <= cur.x + cur.w && py >= cur.y && py <= cur.y + cur.h) {
+          const factor = cur.isWarning ? 0.55 : 1.0;
+          fx += cur.currentDir.x * cur.strength * factor * barge.mass;
+          fy += cur.currentDir.y * cur.strength * factor * barge.mass;
+        }
+      }
+
+      vx += (fx / barge.mass) * dt;
+      vy += (fy / barge.mass) * dt;
+      const damp = Math.exp(-this.linearDrag * dt);
+      vx *= damp;
+      vy *= damp;
+      px += vx * dt;
+      py += vy * dt;
+
+      for (const seg of segments) {
+        const cp = closestPointOnSegment({ x: px, y: py }, seg.a, seg.b);
+        const dx = px - cp.x;
+        const dy = py - cp.y;
+        const d = Math.hypot(dx, dy);
+        const minDist = barge.radius + (seg.halfThickness || 7);
+        if (d < minDist) {
+          const n = d > 1e-5 ? { x: dx / d, y: dy / d } : perp(norm({ x: seg.b.x - seg.a.x, y: seg.b.y - seg.a.y }));
+          px += n.x * (minDist - d);
+          py += n.y * (minDist - d);
+          const vn = vx * n.x + vy * n.y;
+          if (vn < 0) {
+            const refl = reflectVelocity({ x: vx, y: vy }, n, seg.restitution ?? 0.6);
+            vx = refl.x;
+            vy = refl.y;
+            if (seg.isBumper) bouncePoints.push({ x: cp.x, y: cp.y });
+          }
+        }
+      }
+
+      points.push({ x: px, y: py });
+      if (py > WORLD_HEIGHT + 10) break;
+    }
+
+    return { points, bouncePoints };
   }
 }

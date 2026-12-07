@@ -87,7 +87,7 @@ body {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .hud-cluster {
@@ -96,15 +96,16 @@ body {
   backdrop-filter: blur(8px);
   border: 1px solid rgba(143, 163, 188, 0.22);
   border-radius: 8px;
-  padding: 7px 12px;
+  padding: 6px 10px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: clamp(6px, 0.7vw, 11px);
+  min-width: 0;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
 .hud-level-card {
-  min-width: 220px;
+  flex: 0 1 auto;
 }
 
 .hud-badge {
@@ -127,24 +128,25 @@ body {
 }
 
 .hud-level-name {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--silver);
   margin-bottom: 4px;
+  white-space: nowrap;
 }
 
 .hud-progress-row {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--steel);
 }
 
 .progress-track {
-  width: 78px;
+  width: 56px;
   height: 7px;
   background: var(--charcoal-700);
   border-radius: 99px;
@@ -160,28 +162,30 @@ body {
 }
 
 .hud-telemetry {
-  gap: 16px;
+  gap: clamp(8px, 1vw, 14px);
 }
 
 .telemetry-item {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 74px;
+  min-width: 54px;
 }
 
 .telemetry-label {
   font-family: var(--font-mono);
   font-size: 9px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--steel);
+  white-space: nowrap;
 }
 
 .telemetry-value {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--silver);
+  white-space: nowrap;
 }
 
 .telemetry-value.cyan {
@@ -193,7 +197,7 @@ body {
 }
 
 .tension-meter {
-  width: 84px;
+  width: 64px;
   height: 6px;
   background: var(--charcoal-700);
   border-radius: 99px;
@@ -209,7 +213,7 @@ body {
 }
 
 .hud-env-score {
-  gap: 12px;
+  gap: 9px;
 }
 
 .env-indicators {
@@ -221,15 +225,16 @@ body {
 .env-chip {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--steel);
+  white-space: nowrap;
 }
 
 .env-chip.active-cyan {
@@ -268,12 +273,12 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  min-width: 68px;
+  min-width: 52px;
 }
 
 .score-val {
   font-family: var(--font-mono);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--cyan);
   letter-spacing: 0.04em;
@@ -281,18 +286,18 @@ body {
 
 .hud-actions {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .icon-btn {
-  width: 30px;
-  height: 30px;
+  width: 27px;
+  height: 27px;
   border-radius: 6px;
   border: 1px solid rgba(143, 163, 188, 0.3);
   background: var(--charcoal-800);
   color: var(--silver);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   display: grid;
   place-items: center;
   transition: all 0.15s ease;

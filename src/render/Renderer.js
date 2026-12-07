@@ -152,7 +152,15 @@ export class Renderer {
       this._drawDragPreview(ctx, state.dragPreview);
     }
 
-    // 14. Heavy Cargo Barges
+    // 14. Dynamic Ballistic & Rebound Trajectory Predictor + Heavy Cargo Barges
+    if (options.showGuides !== false && options.physics && !state.victoryCinematic) {
+      for (const barge of barges) {
+        if (!barge.docked && !barge.destroyed && Math.hypot(barge.vel.x, barge.vel.y) > 28) {
+          this._drawPredictedTrajectory(ctx, options.physics.predictBargePath(state, barge));
+        }
+      }
+    }
+
     for (const barge of barges) {
       this._drawBarge(ctx, barge, docks, state.elapsed);
     }
@@ -766,11 +774,45 @@ export class Renderer {
       ctx.fillStyle = '#ff7a87';
       ctx.fillText(`LOCKED (${node.requiresLabel})`, node.x, node.y + 34);
     } else if (chain) {
-      ctx.fillStyle = '#ffb020';
-      ctx.fillText(`RATCHET ${chain.ratchetStep}/${chain.maxRatchet}`, node.x, node.y + 34);
+      ctx.fillStyle = isNear ? '#22e3ff' : '#ffb020';
+      ctx.fillText(
+        isNear
+          ? `RATCHET ${chain.ratchetStep}/${chain.maxRatchet} • ×1.2`
+          : `RATCHET ${chain.ratchetStep}/${chain.maxRatchet}`,
+        node.x,
+        node.y + 34
+      );
     } else if (isNear) {
       ctx.fillStyle = '#2ee698';
-      ctx.fillText('[E] RIG CHAIN', node.x, node.y + 34);
+      ctx.fillText('[E] RIG CHAIN (×1.2)', node.x, node.y + 34);
+    }
+    ctx.restore();
+  }
+
+  _drawPredictedTrajectory(ctx, prediction) {
+    const { points, bouncePoints } = prediction;
+    if (!points || points.length < 2) return;
+
+    ctx.save();
+    for (let i = 1; i < points.length; i += 2) {
+      const p = points[i];
+      const alpha = Math.max(0.08, 0.52 * (1 - i / points.length));
+      ctx.fillStyle = `rgba(34, 227, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (const bp of bouncePoints) {
+      ctx.strokeStyle = '#ffb020';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bp.x, bp.y - 7);
+      ctx.lineTo(bp.x + 7, bp.y);
+      ctx.lineTo(bp.x, bp.y + 7);
+      ctx.lineTo(bp.x - 7, bp.y);
+      ctx.closePath();
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -781,13 +823,15 @@ export class Renderer {
       : [chain.capstanNode, barge];
 
     const tension = chain.tension || 0;
-    const color = chain.pinched
-      ? '#ff4757'
-      : tension > 0.72
-      ? '#ff7a1a'
-      : tension > 0.35
-      ? '#22e3ff'
-      : '#8fa3bc';
+    const stress = chain.stress || 0;
+    const color =
+      chain.pinched || stress > 0.55
+        ? '#ff4757'
+        : tension > 0.72
+        ? '#ff7a1a'
+        : tension > 0.35
+        ? '#22e3ff'
+        : '#8fa3bc';
 
     ctx.save();
     for (let s = 0; s < pts.length - 1; s++) {
@@ -827,13 +871,19 @@ export class Renderer {
       }
     }
 
-    // Midpoint tension readout
+    // Midpoint tension & stress readout
     const midX = ((chain.relayNode || chain.capstanNode).x + barge.x) * 0.5;
     const midY = ((chain.relayNode || chain.capstanNode).y + barge.y) * 0.5;
     ctx.font = '700 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = color;
-    ctx.fillText(`${Math.round(tension * 100)}%`, midX, midY - 8);
+    const label =
+      stress > 0.25
+        ? `${Math.round(tension * 100)}% STRESS ${Math.round(stress * 100)}%`
+        : chain.manualCrankBoost
+        ? `${Math.round(tension * 100)}% (×1.2)`
+        : `${Math.round(tension * 100)}%`;
+    ctx.fillText(label, midX, midY - 8);
     ctx.restore();
   }
 
