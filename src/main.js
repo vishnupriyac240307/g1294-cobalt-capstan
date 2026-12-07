@@ -1408,6 +1408,14 @@ class CobaltCapstanApp {
     document.getElementById('hud-cargo-count').textContent = `${docked}/${total}`;
     document.getElementById('hud-cargo-progress').style.width = `${(docked / total) * 100}%`;
 
+    const timerEl = document.getElementById('hud-timer');
+    if (timerEl) {
+      const mins = Math.floor(s.elapsed / 60);
+      const secs = Math.floor(s.elapsed % 60);
+      timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      timerEl.classList.toggle('over-par', s.elapsed > (s.level.parTime || 60));
+    }
+
     const selNode = s.nodes.find((n) => n.id === s.selectedNodeId);
     document.getElementById('hud-active-node').textContent = selNode ? selNode.label : 'NONE';
 

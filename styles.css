@@ -185,6 +185,16 @@ body {
   color: var(--steel);
 }
 
+.hud-timer {
+  margin-left: 4px;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.hud-timer.over-par {
+  color: var(--amber);
+}
+
 .progress-track {
   width: 56px;
   height: 7px;
