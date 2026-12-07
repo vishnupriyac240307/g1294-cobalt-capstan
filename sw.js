@@ -15,6 +15,7 @@ const CORE_ASSETS = [
   './src/physics/PhysicsEngine.js',
   './src/physics/Vector2.js',
   './src/render/Renderer.js',
+  './src/themes/themes.js',
 ];
 
 let forceOfflineCache = false;
