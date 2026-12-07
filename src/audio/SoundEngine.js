@@ -184,6 +184,11 @@ export class SoundEngine {
     this._tone({ freq: 95, endFreq: 35, type: 'triangle', dur: 0.35, vol: 0.22 });
   }
 
+  playCurrentShift() {
+    this._noise({ dur: 0.32, filterFreq: 680, filterType: 'bandpass', vol: 0.16 });
+    this._tone({ freq: 210, endFreq: 330, type: 'sine', dur: 0.26, vol: 0.13 });
+  }
+
   playDelivery() {
     [440, 554.37, 659.25, 880].forEach((f, idx) => {
       this._tone({ freq: f, type: 'triangle', dur: 0.24, vol: 0.2, delay: idx * 0.065 });
