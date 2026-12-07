@@ -1161,7 +1161,15 @@ export class Renderer {
 
     for (const nid of clue.nodeIds || []) {
       const node = state.nodes.find((n) => n.id === nid);
-      if (node) drawPulseRing(node.x, node.y, 26, 'CLUE TARGET');
+      if (!node) continue;
+      let label = 'CLUE TARGET';
+      if (clue.ratchetTarget) {
+        const ch = state.chains.find((c) => c.capstanId === nid && c.active);
+        if (!ch) label = `RIG & WIND ×${clue.ratchetTarget}`;
+        else if (ch.ratchetStep < clue.ratchetTarget) label = `WIND ${ch.ratchetStep}/${clue.ratchetTarget} [R]`;
+        else label = 'READY → UNLATCH [F]!';
+      }
+      drawPulseRing(node.x, node.y, 26, label);
     }
     for (const rid of clue.relayIds || []) {
       const rel = state.nodes.find((n) => n.id === rid);
