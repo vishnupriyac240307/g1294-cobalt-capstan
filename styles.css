@@ -18,6 +18,30 @@
   --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
 }
 
+:root[data-theme="amber"] {
+  --cobalt: #d96b00;
+  --cobalt-bright: #ff8c1a;
+  --cyan: #ffb020;
+  --panel-bg: rgba(20, 12, 6, 0.9);
+  --panel-border: rgba(255, 176, 32, 0.38);
+}
+
+:root[data-theme="emerald"] {
+  --cobalt: #008f72;
+  --cobalt-bright: #00c49a;
+  --cyan: #2ee698;
+  --panel-bg: rgba(7, 20, 17, 0.9);
+  --panel-border: rgba(46, 230, 152, 0.35);
+}
+
+:root[data-theme="crimson"] {
+  --cobalt: #b81d38;
+  --cobalt-bright: #ff4757;
+  --cyan: #ff7a8a;
+  --panel-bg: rgba(22, 8, 13, 0.9);
+  --panel-border: rgba(255, 94, 120, 0.38);
+}
+
 *,
 *::before,
 *::after {
