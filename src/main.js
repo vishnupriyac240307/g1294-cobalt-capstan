@@ -233,6 +233,9 @@ class CobaltCapstanApp {
       this._persistSave();
     });
     byId('btn-hud-reset-barge').addEventListener('click', () => this.recallBarge());
+    byId('btn-hud-restart').addEventListener('click', () => {
+      if (this.screenMode === 'playing') this.startLevel(this.currentLevelIdx);
+    });
     byId('btn-ratchet-up').addEventListener('click', () => this._ratchetSelected(1));
     byId('btn-ratchet-down').addEventListener('click', () => this._ratchetSelected(-1));
     byId('btn-unlatch').addEventListener('click', () => this._unlatchSelected());
@@ -1375,6 +1378,16 @@ class CobaltCapstanApp {
       <div class="breakdown-row total"><span>TOTAL SECTOR SCORE</span><span>${totalLevelScore}</span></div>
     `;
     document.getElementById('complete-title').textContent = `${lvl.code}: ${lvl.name} CLEARED`;
+    const nextLvl = LEVEL_CONFIGS[this.currentLevelIdx + 1];
+    const nextPreview = document.getElementById('complete-next-preview');
+    if (nextPreview) {
+      if (nextLvl) {
+        nextPreview.innerHTML = `<strong>NEXT: ${nextLvl.code} — ${nextLvl.name} (${nextLvl.difficulty})</strong><br/>${nextLvl.description}`;
+        nextPreview.classList.remove('hidden');
+      } else {
+        nextPreview.classList.add('hidden');
+      }
+    }
     this._showScreen('complete');
   }
 
