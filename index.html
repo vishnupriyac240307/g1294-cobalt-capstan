@@ -117,6 +117,7 @@
             <span class="pill"><kbd>Click/Drag</kbd> Chains &amp; Bumpers</span>
           </div>
           <div id="hud-action-buttons" class="quick-controls">
+            <button id="btn-hud-keys" class="mini-btn" title="Shortcut Legend (?)">?</button>
             <button id="btn-hint" class="mini-btn hint" title="Toggle Stage Hint (H)">HINT [H]</button>
             <button id="btn-ratchet-down" class="mini-btn" title="Release Ratchet Step (Q)">Q −</button>
             <button id="btn-ratchet-up" class="mini-btn primary" title="Wind Ratchet Step (R)">R +</button>
@@ -153,6 +154,28 @@
               <input id="chk-hint-visuals" type="checkbox" checked />
               <span>Highlight clue targets on canvas</span>
             </label>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcut Cheat Sheet -->
+        <div id="hud-keys-popover" class="keys-popover hidden" role="dialog" aria-label="Keyboard Shortcuts">
+          <div class="hint-header">
+            <span class="hint-kicker">◈ QUICK CONTROLS</span>
+            <button id="btn-keys-close" class="icon-btn hint-close" type="button" aria-label="Close Shortcuts">✕</button>
+          </div>
+          <div class="keys-grid">
+            <div><kbd>A</kbd><kbd>D</kbd> Move</div>
+            <div><kbd>Space</kbd> Jump</div>
+            <div><kbd>E</kbd> Rig Capstan</div>
+            <div><kbd>R</kbd>/<kbd>Q</kbd> Ratchet +/-</div>
+            <div><kbd>F</kbd> Unlatch Launch</div>
+            <div><kbd>Tab</kbd> Cycle Node</div>
+            <div><kbd>Shift+Tab</kbd> Bumper</div>
+            <div><kbd>[</kbd><kbd>]</kbd> Aim Angle</div>
+            <div><kbd>Wheel</kbd> Ratchet</div>
+            <div><kbd>H</kbd> Tactical Clue</div>
+            <div><kbd>T</kbd> Switch Theme</div>
+            <div><kbd>B</kbd> Recall Barge</div>
           </div>
         </div>
       </div>

@@ -588,6 +588,29 @@ kbd {
   accent-color: var(--amber);
 }
 
+.keys-popover {
+  pointer-events: auto;
+  position: absolute;
+  left: 14px;
+  bottom: 56px;
+  width: min(360px, 44%);
+  background: rgba(10, 16, 26, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(34, 227, 255, 0.45);
+  border-radius: 9px;
+  padding: 11px 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+  z-index: 11;
+}
+
+.keys-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+  font-size: 11px;
+  color: var(--silver);
+}
+
 .touch-pad {
   pointer-events: none;
   position: absolute;

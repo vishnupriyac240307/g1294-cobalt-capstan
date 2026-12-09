@@ -220,6 +220,8 @@ class CobaltCapstanApp {
     byId('btn-hint-prev').addEventListener('click', () => this.prevHint());
     byId('btn-hint-next').addEventListener('click', () => this.nextHint());
     byId('btn-hint-close').addEventListener('click', () => this.closeHintPanel());
+    byId('btn-hud-keys').addEventListener('click', () => this.toggleKeysPopover());
+    byId('btn-keys-close').addEventListener('click', () => this.toggleKeysPopover(false));
     byId('chk-hint-visuals').addEventListener('change', (e) => {
       if (this.state) this.state.hintVisuals = e.target.checked;
     });
@@ -382,6 +384,10 @@ class CobaltCapstanApp {
         case 'KeyT':
           e.preventDefault();
           this._cycleTheme();
+          break;
+        case 'Slash':
+          e.preventDefault();
+          this.toggleKeysPopover();
           break;
         case 'KeyM':
           this.settings.soundEnabled = !this.settings.soundEnabled;
@@ -923,6 +929,13 @@ class CobaltCapstanApp {
     if (this.state) this.state.hintOpen = false;
     const panel = document.getElementById('hud-hint-panel');
     if (panel) panel.classList.add('hidden');
+  }
+
+  toggleKeysPopover(force = null) {
+    const pop = document.getElementById('hud-keys-popover');
+    if (!pop) return;
+    const shouldShow = force !== null ? force : pop.classList.contains('hidden');
+    pop.classList.toggle('hidden', !shouldShow);
   }
 
   _renderHintPanel() {
