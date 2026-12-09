@@ -17,6 +17,8 @@ Deep beneath the Earth's crust, the G1294 cobalt haulage network has collapsed. 
   - **Unstable Engineer Catwalks**, **Collapsing Rock Chutes**, **Moving Hydraulic Barriers**, and **Abyssal Sumps**
 - **Procedural Web Audio Synthesizer**: Real-time underground ambience, ratchet clicks, chain tension acoustics, metallic bumper rebounds, magnetic warning pulses, and victory fanfare—zero external audio assets required.
 - **Full Offline Mode & PWA Support**: Includes a Service Worker (`sw.js`) and Web App Manifest (`manifest.webmanifest`) that cache all game assets locally, plus an **Offline-First Mode** toggle and live connection/cache indicator in Settings.
+- **Selectable Visual Themes & High-Contrast Mode**: Switch between **Cobalt Deep**, **Amber Foundry**, **Emerald Brine**, and **Crimson Core** (`T` or Settings/Menu switcher), plus an optional **High-Contrast HUD** toggle.
+- **Interactive Visual Clue System**: Open 3-step tactical clues (`H`) with progress dots, live canvas target halos, suggested chain-route arcs, bumper target angle ghosts, and ratchet readiness prompts.
 
 ---
 
@@ -32,7 +34,9 @@ Deep beneath the Earth's crust, the G1294 cobalt haulage network has collapsed. 
 | `[` / `]` | Rotate selected adjustable bumper angle via keyboard |
 | `R` / `Q` or `Mouse Wheel` | Wind ratchet (+1 tension) / Slacken ratchet (-1 tension) |
 | `F` | Unlatch active chain pawl for momentum launch |
-| `H` | Show / hide progressive tactical clue for the current stage |
+| `H` | Show / hide progressive tactical clue & visual canvas overlays |
+| `T` | Cycle visual mine theme (`Cobalt`, `Amber`, `Emerald`, `Crimson`) |
+| `?` | Toggle quick-controls keyboard cheat sheet |
 | `B` | Emergency barge recall |
 | `M` | Toggle mute |
 | `Esc` | Pause / resume |
@@ -90,9 +94,12 @@ g1294-cobalt-capstan/
 ├── assets/
 │   └── icon.svg                 # Vector app emblem
 ├── tests/
-│   └── physics.test.mjs         # Deterministic 4-sector & physics test suite
+│   ├── physics.test.mjs         # Deterministic 4-sector & physics test suite
+│   └── themes-clues.test.mjs    # Theme palette & visual clue target tests
 └── src/
     ├── main.js                  # Game loop, input orchestration, HUD & persistence
+    ├── themes/
+    │   └── themes.js            # Cobalt, Amber, Emerald & Crimson visual themes
     ├── audio/
     │   └── SoundEngine.js       # Procedural Web Audio API synthesizer
     ├── engine/
