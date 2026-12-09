@@ -174,8 +174,12 @@ export class Renderer {
       this._drawClueOverlays(ctx, state);
     }
 
-    // 17. Particles, Shockwaves, Floating Text
+    // 17. Particles, Shockwaves, Floating Text + Hover Telemetry Tooltip
     particles.render(ctx);
+    if (state.hoverTarget?.type === 'barge') {
+      const hb = barges.find((b) => b.id === state.hoverTarget.id && !b.destroyed);
+      if (hb) this._drawBargeTooltip(ctx, hb);
+    }
 
     // 17. Ambient drifting dust & lighting vignette
     this._updateAndDrawMotes(ctx, 1 / 60, customTheme ? customTheme.crystal : level.theme.crystalColor);
@@ -1132,6 +1136,29 @@ export class Renderer {
     ctx.stroke();
     ctx.restore();
 
+    ctx.restore();
+  }
+
+  _drawBargeTooltip(ctx, barge) {
+    const spd = Math.round(Math.hypot(barge.vel.x, barge.vel.y));
+    const tx = Math.max(96, Math.min(WORLD_WIDTH - 96, barge.x));
+    const ty = Math.max(122, barge.y - barge.radius - 58);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 13, 22, 0.92)';
+    ctx.strokeStyle = barge.color || '#22e3ff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(tx - 82, ty - 24, 164, 44, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${barge.label} • ${Math.round(barge.hull)}% HULL`, tx, ty - 6);
+    ctx.fillStyle = '#8fa3bc';
+    ctx.fillText(`SPD ${spd} • REBOUNDS ×${barge.reboundCount || 0}`, tx, ty + 10);
     ctx.restore();
   }
 

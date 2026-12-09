@@ -451,9 +451,14 @@ class CobaltCapstanApp {
         this.input.dragMoved = true;
       }
 
-      // Hover highlight
+      // Hover highlight (bumper or cargo barge)
       const hovBumper = this._findAdjustableBumperAt(pt.x, pt.y);
-      this.state.hoverTarget = hovBumper ? { type: 'bumper', id: hovBumper.id } : null;
+      const hovBarge = hovBumper ? null : this.capstans.findBargeAt(this.state.barges, pt.x, pt.y, 12);
+      this.state.hoverTarget = hovBumper
+        ? { type: 'bumper', id: hovBumper.id }
+        : hovBarge
+        ? { type: 'barge', id: hovBarge.id }
+        : null;
 
       // Dragging chain preview
       if (this.input.draggingFromNode) {
