@@ -762,10 +762,10 @@ class CobaltCapstanApp {
         ? `<span class="rank-badge rank-${rank.toLowerCase()}">RANK ${rank}</span>`
         : '';
       const card = document.createElement('div');
-      card.className = 'level-card';
+      card.className = `level-card${cleared ? ' cleared' : ''}${rank === 'S' ? ' rank-s-card' : ''}`;
       card.innerHTML = `
         <div class="level-card-top">
-          <span class="level-num">${lvl.code}</span>
+          <span class="level-num">${lvl.code} • PAR ${lvl.parTime}s</span>
           <div class="level-badges">
             ${rankBadge}
             <span class="diff-badge">${lvl.difficulty}</span>
