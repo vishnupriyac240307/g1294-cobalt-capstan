@@ -979,6 +979,17 @@ export class Renderer {
           -Math.PI / 2 + Math.PI * 2 * Math.max(0.12, ratio)
         );
         ctx.stroke();
+
+        if (rebOk) {
+          ctx.strokeStyle = 'rgba(46, 230, 152, 0.28)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          ctx.moveTo(barge.x, barge.y);
+          ctx.lineTo(nearestDock.x, nearestDock.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
       }
     }
 
