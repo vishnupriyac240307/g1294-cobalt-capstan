@@ -1135,8 +1135,23 @@ kbd {
 }
 
 .setting-row input[type="range"] {
-  width: 170px;
+  width: 150px;
   accent-color: var(--cyan);
+}
+
+.range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.range-val {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--cyan);
+  min-width: 38px;
+  text-align: right;
 }
 
 .setting-row input[type="checkbox"] {

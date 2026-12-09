@@ -153,16 +153,19 @@ class CobaltCapstanApp {
     });
     byId('setting-master-vol').addEventListener('input', (e) => {
       this.settings.masterVol = Number(e.target.value) / 100;
+      byId('val-master-vol').textContent = `${e.target.value}%`;
       this._applySettingsToAudio();
       this._persistSave();
     });
     byId('setting-sfx-vol').addEventListener('input', (e) => {
       this.settings.sfxVol = Number(e.target.value) / 100;
+      byId('val-sfx-vol').textContent = `${e.target.value}%`;
       this._applySettingsToAudio();
       this._persistSave();
     });
     byId('setting-amb-vol').addEventListener('input', (e) => {
       this.settings.ambVol = Number(e.target.value) / 100;
+      byId('val-amb-vol').textContent = `${e.target.value}%`;
       this._applySettingsToAudio();
       this._persistSave();
     });
@@ -589,8 +592,11 @@ class CobaltCapstanApp {
   _syncSettingsUI() {
     document.getElementById('setting-mute').checked = this.settings.soundEnabled;
     document.getElementById('setting-master-vol').value = Math.round(this.settings.masterVol * 100);
+    document.getElementById('val-master-vol').textContent = `${Math.round(this.settings.masterVol * 100)}%`;
     document.getElementById('setting-sfx-vol').value = Math.round(this.settings.sfxVol * 100);
+    document.getElementById('val-sfx-vol').textContent = `${Math.round(this.settings.sfxVol * 100)}%`;
     document.getElementById('setting-amb-vol').value = Math.round(this.settings.ambVol * 100);
+    document.getElementById('val-amb-vol').textContent = `${Math.round(this.settings.ambVol * 100)}%`;
     document.getElementById('setting-guides').checked = this.settings.showGuides;
     document.getElementById('setting-shake').checked = this.settings.shakeEnabled;
     document.getElementById('setting-touch-pad').checked = Boolean(this.settings.touchPad);
