@@ -21,5 +21,5 @@ jobs:
       - name: Syntax check modules
         run: npm run check
 
-      - name: Run 4-level physics solver tests
+      - name: Run physics, theme, and clue test suites
         run: npm test
