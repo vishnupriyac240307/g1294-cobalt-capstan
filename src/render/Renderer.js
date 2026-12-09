@@ -899,6 +899,12 @@ export class Renderer {
         ? `${Math.round(tension * 100)}% (×1.2)`
         : `${Math.round(tension * 100)}%`;
     ctx.fillText(label, midX, midY - 8);
+    if (stress > 0.2) {
+      ctx.fillStyle = 'rgba(10, 14, 22, 0.85)';
+      ctx.fillRect(midX - 24, midY - 2, 48, 5);
+      ctx.fillStyle = stress > 0.65 ? '#ff4757' : '#ffb020';
+      ctx.fillRect(midX - 24, midY - 2, 48 * Math.min(1, stress), 5);
+    }
     ctx.restore();
   }
 

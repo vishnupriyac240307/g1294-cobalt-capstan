@@ -1247,8 +1247,17 @@ class CobaltCapstanApp {
 
     const near = this.capstans.findNearestCapstanToEngineer(s.nodes, s.engineer, 88);
     s.nearNodeId = near ? near.id : null;
+    let highStress = false;
     for (const ch of s.chains) {
       ch.manualCrankBoost = ch.capstanId === s.nearNodeId;
+      if ((ch.stress || 0) > 0.65) highStress = true;
+    }
+    if (highStress) {
+      s.stressAlertCooldown = (s.stressAlertCooldown || 0) - dt;
+      if (s.stressAlertCooldown <= 0) {
+        s.stressAlertCooldown = 0.55;
+        this.sound.playStressAlert();
+      }
     }
 
     // Fixed-timestep physics substeps

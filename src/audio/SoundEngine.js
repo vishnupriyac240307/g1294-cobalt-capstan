@@ -195,6 +195,10 @@ export class SoundEngine {
     this._tone({ freq: f * 1.25, type: 'triangle', dur: 0.18, vol: 0.11, delay: 0.05 });
   }
 
+  playStressAlert() {
+    this._tone({ freq: 580, endFreq: 420, type: 'sawtooth', dur: 0.09, vol: 0.11 });
+  }
+
   playDelivery() {
     [440, 554.37, 659.25, 880].forEach((f, idx) => {
       this._tone({ freq: f, type: 'triangle', dur: 0.24, vol: 0.2, delay: idx * 0.065 });
