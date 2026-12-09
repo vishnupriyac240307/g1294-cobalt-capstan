@@ -223,19 +223,23 @@ export class Renderer {
     this._drawGear(ctx, 310, 260, 74, 12, t * 0.25, 'rgba(143, 163, 188, 0.06)');
     this._drawGear(ctx, 980, 280, 90, 14, -t * 0.2, 'rgba(34, 227, 255, 0.05)');
 
-    // Crystal clusters tucked in corners
+    // Crystal clusters tucked in corners & ceiling shimmer
     const crystalClr = customTheme ? customTheme.crystal : state.level.theme.crystalColor;
     this._drawCrystalCluster(ctx, 88, 636, crystalClr, 0.9, t);
     this._drawCrystalCluster(ctx, 1188, 636, crystalClr, 1.0, t + 2.1);
+    this._drawCrystalCluster(ctx, 360, 86, crystalClr, -0.55, t + 0.9);
+    this._drawCrystalCluster(ctx, 920, 86, crystalClr, -0.6, t + 3.2);
 
-    // Overhead amber worklights
-    for (const lx of [220, 640, 1060]) {
-      const cone = ctx.createRadialGradient(lx, 76, 6, lx, 160, 210);
-      cone.addColorStop(0, 'rgba(255, 196, 100, 0.14)');
+    // Overhead amber worklights with subtle generator flicker
+    for (let i = 0; i < 3; i++) {
+      const lx = [220, 640, 1060][i];
+      const flicker = 0.12 + 0.03 * Math.sin(t * 7.5 + i * 2.1);
+      const cone = ctx.createRadialGradient(lx, 76, 6, lx, 160, 220);
+      cone.addColorStop(0, `rgba(255, 196, 100, ${flicker})`);
       cone.addColorStop(1, 'rgba(255, 196, 100, 0)');
       ctx.fillStyle = cone;
       ctx.beginPath();
-      ctx.arc(lx, 120, 210, 0, Math.PI * 2);
+      ctx.arc(lx, 120, 220, 0, Math.PI * 2);
       ctx.fill();
     }
   }
