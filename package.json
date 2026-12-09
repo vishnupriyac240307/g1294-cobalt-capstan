@@ -4,8 +4,8 @@
   "description": "G1294 - Cobalt Capstan: 2D physics-based industrial puzzle arcade game.",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/physics.test.mjs",
-    "check": "node --check src/main.js && node --check src/physics/PhysicsEngine.js && node --check src/render/Renderer.js && node --check sw.js"
+    "test": "node --test tests/physics.test.mjs tests/themes-clues.test.mjs",
+    "check": "node --check src/main.js && node --check src/physics/PhysicsEngine.js && node --check src/render/Renderer.js && node --check src/themes/themes.js && node --check sw.js"
   },
   "keywords": [
     "html5-canvas",
